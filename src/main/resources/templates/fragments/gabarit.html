@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Structure commune. Chaque page fournit son titre, la rubrique active du menu et son élément <main>. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	th:fragment="page(titre, rubrique, contenu)">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="|${titre} – Gestion des stages|">Gestion des stages</title>
+	<link rel="icon" type="image/svg+xml" th:href="@{/css/icone.svg}">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<script type="module" th:src="@{/js/confirmation.js}"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu-principal">Aller au contenu</a>
+<header class="entete">
+	<div class="cadre entete-contenu">
+		<a class="marque" th:href="@{/}">Gestion des stages</a>
+		<nav class="menu" aria-label="Menu principal" sec:authorize="isAuthenticated()">
+			<ul>
+				<th:block sec:authorize="hasRole('ADMIN')">
+					<li><a th:href="@{/admin}" th:aria-current="${rubrique == 'accueil'} ? 'page'">Accueil</a></li>
+					<li><a th:href="@{/admin/etudiants}" th:aria-current="${rubrique == 'etudiants'} ? 'page'">Étudiants</a></li>
+					<li><a th:href="@{/admin/enseignants}" th:aria-current="${rubrique == 'enseignants'} ? 'page'">Enseignants</a></li>
+					<li><a th:href="@{/admin/entreprises}" th:aria-current="${rubrique == 'entreprises'} ? 'page'">Entreprises</a></li>
+					<li><a th:href="@{/admin/stages}" th:aria-current="${rubrique == 'stages'} ? 'page'">Stages</a></li>
+					<li><a th:href="@{/admin/statistiques}" th:aria-current="${rubrique == 'statistiques'} ? 'page'">Statistiques</a></li>
+				</th:block>
+				<li sec:authorize="hasRole('ENSEIGNANT')">
+					<a th:href="@{/enseignant/etudiants}" th:aria-current="${rubrique == 'etudiants'} ? 'page'">Mes étudiants</a>
+				</li>
+				<li sec:authorize="hasRole('ETUDIANT')">
+					<a th:href="@{/etudiant}" th:aria-current="${rubrique == 'stage'} ? 'page'">Mon stage</a>
+				</li>
+			</ul>
+		</nav>
+		<form class="compte" th:action="@{/deconnexion}" method="post" sec:authorize="isAuthenticated()">
+			<span sec:authentication="principal.nomComplet">Utilisateur</span>
+			<button type="submit" class="bouton discret">Se déconnecter</button>
+		</form>
+	</div>
+</header>
+<div class="cadre">
+	<p class="message succes" role="status" th:if="${succes}" th:text="${succes}">Action réussie</p>
+	<p class="message erreur" role="alert" th:if="${erreur}" th:text="${erreur}">Action refusée</p>
+	<main id="contenu-principal" tabindex="-1" th:replace="${contenu}"></main>
+</div>
+</body>
+</html>

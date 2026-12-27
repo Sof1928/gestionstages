@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Accès refusé', '', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1" class="page-erreur">
+	<p class="code-erreur">Erreur 403</p>
+	<h1>Accès refusé</h1>
+	<p>Cette page est réservée à un autre utilisateur ou à un autre rôle.</p>
+	<p><a class="bouton" th:href="@{/}">Revenir à l'accueil</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Connexion', '', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1" class="connexion">
+	<h1>Connexion</h1>
+
+	<p class="message erreur" role="alert" th:if="${param.erreur}">Email ou mot de passe incorrect, ou compte désactivé.</p>
+	<p class="message erreur" role="alert" th:if="${param.expiree}">Votre session a expiré : reconnectez-vous.</p>
+	<p class="message succes" role="status" th:if="${param.deconnexion}">Vous êtes déconnecté.</p>
+
+	<!-- th:action ajoute le jeton CSRF au formulaire. -->
+	<form class="carte formulaire" th:action="@{/connexion}" method="post">
+		<div class="champ">
+			<label for="email">Email</label>
+			<input type="email" id="email" name="email" autocomplete="username" required autofocus>
+		</div>
+		<div class="champ">
+			<label for="motDePasse">Mot de passe</label>
+			<input type="password" id="motDePasse" name="motDePasse" autocomplete="current-password" required>
+		</div>
+		<button type="submit" class="bouton">Se connecter</button>
+	</form>
+</main>
+</body>
+</html>

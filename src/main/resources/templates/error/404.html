@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Page introuvable', '', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1" class="page-erreur">
+	<p class="code-erreur">Erreur 404</p>
+	<h1>Page introuvable</h1>
+	<p th:text="${detail} ?: _">L'adresse demandée n'existe pas ou n'existe plus.</p>
+	<p><a class="bouton" th:href="@{/}">Revenir à l'accueil</a></p>
+</main>
+</body>
+</html>

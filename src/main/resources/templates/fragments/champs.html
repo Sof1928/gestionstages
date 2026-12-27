@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Champs de formulaire : libellé, saisie conservée et erreur juste en dessous. À utiliser dans un <form th:object>. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<p class="message erreur" role="alert" th:fragment="erreurGenerale" th:if="${#fields.hasGlobalErrors()}"
+	th:text="${#strings.listJoin(#fields.globalErrors(), ' ')}">Règle non respectée</p>
+
+<div class="champ" th:fragment="texte(nom, libelle, type, obligatoire, taille)">
+	<label th:for="${nom}"><th:block th:text="${libelle}">Libellé</th:block><span class="obligatoire"
+		th:if="${obligatoire}"> (obligatoire)</span></label>
+	<input th:type="${type}" th:field="*{__${nom}__}" th:required="${obligatoire}" th:maxlength="${taille}"
+		th:aria-invalid="${#fields.hasErrors(nom)} ? 'true'"
+		th:aria-describedby="${#fields.hasErrors(nom)} ? |${nom}-erreur|">
+	<p th:replace="~{fragments/champs :: erreur(${nom})}"></p>
+</div>
+
+<div class="champ" th:fragment="zone(nom, libelle, obligatoire, taille)">
+	<label th:for="${nom}"><th:block th:text="${libelle}">Libellé</th:block><span class="obligatoire"
+		th:if="${obligatoire}"> (obligatoire)</span></label>
+	<textarea rows="4" th:field="*{__${nom}__}" th:required="${obligatoire}" th:maxlength="${taille}"
+		th:aria-invalid="${#fields.hasErrors(nom)} ? 'true'"
+		th:aria-describedby="${#fields.hasErrors(nom)} ? |${nom}-erreur|"></textarea>
+	<p th:replace="~{fragments/champs :: erreur(${nom})}"></p>
+</div>
+
+<div class="champ" th:fragment="motDePasse(creation)">
+	<label for="motDePasse">Mot de passe<span class="obligatoire" th:if="${creation}"> (obligatoire)</span></label>
+	<input type="password" th:field="*{motDePasse}" autocomplete="new-password" th:required="${creation}"
+		th:aria-invalid="${#fields.hasErrors('motDePasse')} ? 'true'" aria-describedby="motDePasse-aide motDePasse-erreur">
+	<p class="aide" id="motDePasse-aide"
+		th:text="${creation} ? 'Au moins 8 caractères.' : 'Laissez vide pour conserver le mot de passe actuel.'">Aide</p>
+	<p th:replace="~{fragments/champs :: erreur('motDePasse')}"></p>
+</div>
+
+<p class="erreur-champ" th:fragment="erreur(nom)" th:if="${#fields.hasErrors(nom)}" th:id="|${nom}-erreur|"
+	th:errors="*{__${nom}__}">Champ invalide</p>
+
+</body>
+</html>
