@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page(${reunionId == null ? 'Planifier une réunion' : 'Modifier une réunion'}, 'etudiants', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1">
+	<h1 th:text="${reunionId == null} ? 'Planifier une réunion' : 'Modifier une réunion'">Réunion</h1>
+	<p class="secondaire" th:text="|${stage.etudiant().prenom()} ${stage.etudiant().nom()} – ${stage.sujet()}|">Stage</p>
+
+	<form class="carte formulaire" method="post" th:object="${formulaire}"
+		th:action="${reunionId == null} ? @{/enseignant/stages/{id}/reunions(id=${stage.id()})} : @{/enseignant/reunions/{id}(id=${reunionId})}">
+		<p th:replace="~{fragments/champs :: erreurGenerale}"></p>
+		<div th:replace="~{fragments/champs :: texte('dateHeure', 'Date et heure', 'datetime-local', true, null)}"></div>
+		<div th:replace="~{fragments/champs :: texte('lieu', 'Salle ou lien de visioconférence', 'text', true, 300)}"></div>
+		<div th:replace="~{fragments/champs :: texte('ordreDuJour', 'Ordre du jour', 'text', true, 500)}"></div>
+		<div class="champ">
+			<label for="statut">Statut<span class="obligatoire"> (obligatoire)</span></label>
+			<select th:field="*{statut}" required th:aria-invalid="${#fields.hasErrors('statut')} ? 'true'"
+				th:aria-describedby="${#fields.hasErrors('statut')} ? 'statut-erreur'">
+				<option th:each="statut : ${statuts}" th:value="${statut.name()}" th:text="${statut.libelle}">Statut</option>
+			</select>
+			<p th:replace="~{fragments/champs :: erreur('statut')}"></p>
+		</div>
+		<div th:replace="~{fragments/champs :: zone('compteRendu', 'Compte rendu', false, 2000)}"></div>
+		<div class="actions">
+			<button type="submit" class="bouton">Enregistrer</button>
+			<a class="bouton discret" th:href="@{/enseignant/stages/{id}(id=${stage.id()})}">Annuler</a>
+		</div>
+	</form>
+</main>
+</body>
+</html>

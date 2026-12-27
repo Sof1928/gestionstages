@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Suivi du stage', 'etudiants', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1" th:with="stage=${dossier.stage()},enCours=${stage.statut().name() == 'EN_COURS'}">
+	<h1 th:text="${stage.sujet()}">Sujet du stage</h1>
+	<p class="message info" th:unless="${enCours}">Le suivi n'est modifiable que pendant un stage en cours.</p>
+
+	<section th:replace="~{fragments/dossier :: informations(${stage})}"></section>
+	<section th:replace="~{fragments/dossier :: etapes(${stage}, ${enCours})}"></section>
+	<div class="colonnes">
+		<section class="carte">
+			<div class="barre-titre">
+				<h2>Réunions de suivi</h2>
+				<a class="bouton" th:if="${enCours}" th:href="@{/enseignant/stages/{id}/reunions/nouvelle(id=${stage.id()})}">Planifier une réunion</a>
+			</div>
+			<th:block th:replace="~{fragments/dossier :: listeReunions(${dossier.reunions()}, ${enCours})}"></th:block>
+		</section>
+		<section class="carte" id="observations" th:object="${formulaire}">
+			<h2>Observations et recommandations</h2>
+			<p th:replace="~{fragments/champs :: erreurGenerale}"></p>
+			<form method="post" th:if="${enCours}" th:action="@{/enseignant/stages/{id}/observations(id=${stage.id()})}">
+				<div class="champ">
+					<label for="type">Type<span class="obligatoire"> (obligatoire)</span></label>
+					<select th:field="*{type}" required th:aria-invalid="${#fields.hasErrors('type')} ? 'true'"
+						th:aria-describedby="${#fields.hasErrors('type')} ? 'type-erreur'">
+						<option th:each="type : ${types}" th:value="${type.name()}" th:text="${type.libelle}">Type</option>
+					</select>
+					<p th:replace="~{fragments/champs :: erreur('type')}"></p>
+				</div>
+				<div th:replace="~{fragments/champs :: zone('contenu', 'Contenu', true, 2000)}"></div>
+				<button type="submit" class="bouton">Ajouter</button>
+			</form>
+			<hr th:if="${enCours}">
+			<th:block th:replace="~{fragments/dossier :: listeObservations(${dossier.observations()})}"></th:block>
+		</section>
+		<section th:replace="~{fragments/dossier :: declarations(${dossier.declarations()})}"></section>
+		<section th:replace="~{fragments/dossier :: livrables(${dossier.livrables()})}"></section>
+	</div>
+	<p><a th:href="@{/enseignant/etudiants}">Retour à mes étudiants</a></p>
+</main>
+</body>
+</html>
