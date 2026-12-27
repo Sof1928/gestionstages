@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- Interface CSR : cette page ne contient aucune donnée, js/etudiant.js les demande à /api/etudiant. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Mon stage', 'stage', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1" th:data-api="@{/api/etudiant}" th:data-connexion="@{/connexion?expiree}"
+	th:data-csrf-entete="${_csrf.headerName}" th:data-csrf-jeton="${_csrf.token}">
+	<h1>Mon stage</h1>
+	<th:block th:replace="~{fragments/csr :: etats}"></th:block>
+
+	<div id="donnees" hidden>
+		<p id="sans-stage" class="carte" hidden></p>
+		<div id="stage" hidden>
+			<p id="suivi-fige" class="message info" hidden>Le suivi n'est modifiable que pendant un stage en cours.</p>
+
+			<section class="carte">
+				<h2 id="sujet"></h2>
+				<dl id="informations" class="definitions"></dl>
+			</section>
+
+			<section>
+				<h2>Étapes du stage</h2>
+				<div class="tableau" tabindex="0" role="region" aria-label="Étapes du stage">
+					<table>
+						<thead>
+							<tr>
+								<th scope="col">Étape</th>
+								<th scope="col">Statut</th>
+								<th scope="col">Avancement déclaré</th>
+								<th scope="col">Validation</th>
+							</tr>
+						</thead>
+						<tbody id="etapes"></tbody>
+					</table>
+				</div>
+			</section>
+
+			<div class="colonnes">
+				<section class="carte">
+					<h2>Mon avancement</h2>
+					<p data-retour="formulaire-avancement" role="status"></p>
+					<form id="formulaire-avancement">
+						<div class="champ">
+							<label for="etape">Étape<span class="obligatoire"> (obligatoire)</span></label>
+							<select id="etape" name="etape" required></select>
+						</div>
+						<div class="champ">
+							<label for="pourcentage">Avancement en %<span class="obligatoire"> (obligatoire)</span></label>
+							<input type="number" id="pourcentage" name="pourcentage" min="0" max="100" step="1" required
+								aria-describedby="pourcentage-aide pourcentage-erreur">
+							<p class="aide" id="pourcentage-aide">À 100 %, votre encadrant peut valider l'étape.</p>
+							<p class="erreur-champ" id="pourcentage-erreur" data-erreur="pourcentage"></p>
+						</div>
+						<div class="champ">
+							<label for="avancement-description">Travail réalisé<span class="obligatoire"> (obligatoire)</span></label>
+							<textarea id="avancement-description" name="description" rows="3" maxlength="2000" required
+								aria-describedby="avancement-description-erreur"></textarea>
+							<p class="erreur-champ" id="avancement-description-erreur" data-erreur="description"></p>
+						</div>
+						<p><button type="submit" class="bouton">Déclarer</button></p>
+						<hr>
+					</form>
+					<div id="avancements"></div>
+				</section>
+
+				<section class="carte">
+					<h2>Mes livrables</h2>
+					<p data-retour="formulaire-livrable" role="status"></p>
+					<form id="formulaire-livrable">
+						<h3 id="titre-formulaire-livrable">Déposer un livrable</h3>
+						<div class="champ">
+							<label for="titre">Titre<span class="obligatoire"> (obligatoire)</span></label>
+							<input type="text" id="titre" name="titre" maxlength="150" required aria-describedby="titre-erreur">
+							<p class="erreur-champ" id="titre-erreur" data-erreur="titre"></p>
+						</div>
+						<div class="champ">
+							<label for="livrable-description">Description</label>
+							<textarea id="livrable-description" name="description" rows="3" maxlength="2000"
+								aria-describedby="livrable-description-erreur"></textarea>
+							<p class="erreur-champ" id="livrable-description-erreur" data-erreur="description"></p>
+						</div>
+						<div class="champ">
+							<label for="url">Lien</label>
+							<input type="url" id="url" name="url" maxlength="500" placeholder="https://"
+								aria-describedby="url-aide url-erreur contenu-erreur">
+							<p class="aide" id="url-aide">Indiquez une description, un lien http(s), ou les deux.</p>
+							<p class="erreur-champ" id="url-erreur" data-erreur="url"></p>
+							<p class="erreur-champ" id="contenu-erreur" data-erreur="contenuPresent"></p>
+						</div>
+						<div class="actions">
+							<button type="submit" class="bouton" id="envoyer-livrable">Déposer</button>
+							<button type="button" class="bouton discret" id="annuler-livrable" hidden>Annuler</button>
+						</div>
+						<hr>
+					</form>
+					<div id="livrables"></div>
+				</section>
+
+				<section class="carte">
+					<h2>Observations de mon encadrant</h2>
+					<div id="observations"></div>
+				</section>
+
+				<section class="carte">
+					<h2>Réunions de suivi</h2>
+					<div id="reunions"></div>
+				</section>
+			</div>
+		</div>
+	</div>
+	<script type="module" th:src="@{/js/etudiant.js}"></script>
+</main>
+</body>
+</html>

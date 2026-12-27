@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- Interface CSR : cette page ne contient aucune donnée, js/statistiques.js les demande à /api/admin/statistiques. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Statistiques', 'statistiques', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1" th:data-api="@{/api/admin}" th:data-connexion="@{/connexion?expiree}">
+	<div class="barre-titre">
+		<h1>Statistiques des stages</h1>
+		<button type="button" class="bouton discret" id="actualiser">Actualiser</button>
+	</div>
+	<th:block th:replace="~{fragments/csr :: etats}"></th:block>
+
+	<div id="donnees" hidden>
+		<dl id="indicateurs" class="grille"></dl>
+		<p id="aucun-stage" class="carte" hidden>Aucun stage pour le moment : les répartitions s'afficheront ici.</p>
+		<div id="repartitions" class="colonnes" hidden>
+			<section>
+				<h2>Stages par statut</h2>
+				<div class="tableau" tabindex="0" role="region" aria-label="Stages par statut">
+					<table>
+						<thead>
+							<tr>
+								<th scope="col">Statut</th>
+								<th scope="col"><span class="lecteur-ecran">Représentation</span></th>
+								<th scope="col" class="nombre">Stages</th>
+								<th scope="col" class="nombre">Part</th>
+							</tr>
+						</thead>
+						<tbody id="par-statut"></tbody>
+					</table>
+				</div>
+			</section>
+			<section>
+				<h2>Stages par entreprise</h2>
+				<div class="tableau" tabindex="0" role="region" aria-label="Stages par entreprise">
+					<table>
+						<thead>
+							<tr>
+								<th scope="col">Entreprise</th>
+								<th scope="col"><span class="lecteur-ecran">Représentation</span></th>
+								<th scope="col" class="nombre">Stages</th>
+								<th scope="col" class="nombre">Part</th>
+							</tr>
+						</thead>
+						<tbody id="par-entreprise"></tbody>
+					</table>
+				</div>
+			</section>
+		</div>
+	</div>
+	<script type="module" th:src="@{/js/statistiques.js}"></script>
+</main>
+</body>
+</html>

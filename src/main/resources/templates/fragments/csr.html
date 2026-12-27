@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- États communs aux interfaces CSR ; les scripts affichent l'un ou l'autre. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="etats">
+	<noscript><p class="message erreur">Activez JavaScript pour afficher cette page.</p></noscript>
+	<p id="chargement" class="message info" role="status">Chargement en cours…</p>
+	<div id="erreur" class="message erreur" role="alert" hidden>
+		<p></p>
+		<button type="button" class="bouton discret">Réessayer</button>
+	</div>
+</th:block>
+
+</body>
+</html>
