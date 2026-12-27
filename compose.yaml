@@ -1,0 +1,46 @@
+# Lancement : copier .env.example vers .env, choisir les mots de passe, puis docker compose up --build -d
+name: gestionstages
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: gestion_stages
+      MYSQL_USER: gestion_stages
+      MYSQL_PASSWORD: ${DB_MOT_DE_PASSE:?definissez DB_MOT_DE_PASSE dans .env}
+      MYSQL_ROOT_PASSWORD: ${DB_MOT_DE_PASSE_ROOT:?definissez DB_MOT_DE_PASSE_ROOT dans .env}
+      TZ: Africa/Tunis
+    # Accessible seulement depuis cette machine, pour lancer l'application hors Docker avec ./mvnw spring-boot:run
+    ports:
+      - "127.0.0.1:${DB_PORT:-3308}:3306"
+    volumes:
+      - donnees_mysql:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 impose le réseau : pendant sa première initialisation, MySQL ne répond que sur son socket local.
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysqladmin ping -h 127.0.0.1 -u $$MYSQL_USER --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  application:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/gestion_stages
+      DB_UTILISATEUR: gestion_stages
+      DB_MOT_DE_PASSE: ${DB_MOT_DE_PASSE}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_MOT_DE_PASSE: ${ADMIN_MOT_DE_PASSE:-}
+      # Vide par défaut : les comptes de démonstration n'existent qu'avec le profil dev.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      TZ: Africa/Tunis
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  donnees_mysql:
