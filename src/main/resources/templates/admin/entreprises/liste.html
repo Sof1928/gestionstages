@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Entreprises', 'entreprises', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1">
+	<div class="barre-titre">
+		<h1>Entreprises d'accueil</h1>
+		<a class="bouton" th:href="@{/admin/entreprises/nouvelle}">Ajouter une entreprise</a>
+	</div>
+
+	<p class="carte" th:if="${entreprises.isEmpty()}">Aucune entreprise pour le moment.</p>
+	<div class="tableau" tabindex="0" role="region" aria-label="Liste des entreprises" th:unless="${entreprises.isEmpty()}">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Entreprise</th>
+					<th scope="col">Secteur</th>
+					<th scope="col">Adresse</th>
+					<th scope="col">Contact</th>
+					<th scope="col">Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="entreprise : ${entreprises}">
+					<th scope="row" th:text="${entreprise.nom()}">Nom</th>
+					<td th:text="${entreprise.secteurActivite()}">Secteur</td>
+					<td th:text="${#strings.isEmpty(entreprise.adresse())} ? ${entreprise.ville()} : |${entreprise.adresse()}, ${entreprise.ville()}|">Ville</td>
+					<td>
+						<a th:unless="${#strings.isEmpty(entreprise.email())}" th:href="|mailto:${entreprise.email()}|"
+							th:text="${entreprise.email()}">email</a>
+						<div th:text="${entreprise.telephone()}">téléphone</div>
+					</td>
+					<td>
+						<div class="actions">
+							<a class="bouton discret" th:href="@{/admin/entreprises/{id}/modifier(id=${entreprise.id()})}"
+								th:aria-label="|Modifier ${entreprise.nom()}|">Modifier</a>
+							<form th:action="@{/admin/entreprises/{id}/supprimer(id=${entreprise.id()})}" method="post"
+								th:data-confirmation="|Supprimer définitivement ${entreprise.nom()} ?|">
+								<button type="submit" class="bouton danger" th:aria-label="|Supprimer ${entreprise.nom()}|">Supprimer</button>
+							</form>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</main>
+</body>
+</html>

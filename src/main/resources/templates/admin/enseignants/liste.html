@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Enseignants', 'enseignants', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1">
+	<div class="barre-titre">
+		<h1>Enseignants</h1>
+		<a class="bouton" th:href="@{/admin/enseignants/nouveau}">Ajouter un enseignant</a>
+	</div>
+
+	<p class="carte" th:if="${enseignants.isEmpty()}">Aucun enseignant pour le moment.</p>
+	<div class="tableau" tabindex="0" role="region" aria-label="Liste des enseignants" th:unless="${enseignants.isEmpty()}">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Enseignant</th>
+					<th scope="col">Spécialité</th>
+					<th scope="col">Compte</th>
+					<th scope="col">Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="enseignant : ${enseignants}" th:with="nomComplet=|${enseignant.prenom()} ${enseignant.nom()}|">
+					<th scope="row">
+						<th:block th:text="${nomComplet}">Prénom Nom</th:block>
+						<br><span class="secondaire" th:text="${enseignant.email()}">email</span>
+					</th>
+					<td th:text="${enseignant.specialite()}">Spécialité</td>
+					<td><span th:replace="~{fragments/comptes :: etat(${enseignant.actif()})}">Actif</span></td>
+					<td>
+						<div class="actions">
+							<a class="bouton discret" th:href="@{/admin/enseignants/{id}/modifier(id=${enseignant.id()})}"
+								th:aria-label="|Modifier ${nomComplet}|">Modifier</a>
+							<th:block th:replace="~{fragments/comptes :: boutons('/admin/enseignants', ${enseignant.id()}, ${nomComplet}, ${enseignant.actif()})}"></th:block>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</main>
+</body>
+</html>

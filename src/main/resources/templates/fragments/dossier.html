@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- Parties du dossier de stage, partagées par l'administrateur et l'encadrant. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section class="carte" th:fragment="informations(stage)">
+	<h2>Informations</h2>
+	<dl class="definitions">
+		<div><dt>Étudiant</dt><dd>
+			<th:block th:text="|${stage.etudiant().prenom()} ${stage.etudiant().nom()}|">Étudiant</th:block>
+			<br><a th:href="|mailto:${stage.etudiant().email()}|" th:text="${stage.etudiant().email()}">email</a>
+		</dd></div>
+		<div><dt>Matricule</dt><dd th:text="${stage.etudiant().matricule()}">MAT-1</dd></div>
+		<div><dt>Encadrant</dt><dd th:text="${stage.etudiant().nomEncadrant()} ?: 'Non affecté'">Encadrant</dd></div>
+		<div><dt>Entreprise</dt><dd th:text="|${stage.entreprise().nom()}, ${stage.entreprise().ville()}|">Entreprise</dd></div>
+		<div><dt>Tuteur en entreprise</dt><dd>
+			<th:block th:text="${#strings.isEmpty(stage.nomTuteur())} ? 'Non renseigné' : ${stage.nomTuteur()}">Tuteur</th:block>
+			<th:block th:unless="${#strings.isEmpty(stage.emailTuteur())}"><br><a
+				th:href="|mailto:${stage.emailTuteur()}|" th:text="${stage.emailTuteur()}">email</a></th:block>
+		</dd></div>
+		<div><dt>Période</dt><dd th:text="|Du ${#temporals.format(stage.dateDebut(), 'dd/MM/yyyy')} au ${#temporals.format(stage.dateFin(), 'dd/MM/yyyy')}|">Période</dd></div>
+		<div><dt>Statut</dt><dd><span class="etat" th:classappend="${stage.statut().name()}" th:text="${stage.libelleStatut()}">Statut</span></dd></div>
+		<div><dt>Étapes validées</dt><dd th:insert="~{fragments/dossier :: progression(${stage.progression()})}"></dd></div>
+		<div class="large" th:unless="${#strings.isEmpty(stage.description())}"><dt>Description</dt>
+			<dd class="texte-long" th:text="${stage.description()}">Description</dd></div>
+	</dl>
+</section>
+
+<th:block th:fragment="progression(valeur)"><progress max="100" th:value="${valeur}" aria-label="Progression"></progress>
+	<span class="nombre" th:text="|${valeur} %|">0 %</span></th:block>
+
+<section class="carte" th:fragment="declarations(declarations)">
+	<h2>Avancement déclaré par l'étudiant</h2>
+	<p class="secondaire" th:if="${declarations.isEmpty()}">Aucune déclaration pour le moment.</p>
+	<ul class="liste-suivi" th:unless="${declarations.isEmpty()}">
+		<li th:each="declaration : ${declarations}">
+			<h3 th:text="|${declaration.etape()} : ${declaration.pourcentage()} %|">Étape</h3>
+			<p class="texte-long" th:text="${declaration.description()}">Description</p>
+			<p class="secondaire" th:text="|Le ${#temporals.format(declaration.dateDeclaration(), 'dd/MM/yyyy à HH:mm')}|">Date</p>
+		</li>
+	</ul>
+</section>
+
+<section class="carte" th:fragment="livrables(livrables)">
+	<h2>Livrables</h2>
+	<p class="secondaire" th:if="${livrables.isEmpty()}">Aucun livrable déposé pour le moment.</p>
+	<ul class="liste-suivi" th:unless="${livrables.isEmpty()}">
+		<li th:each="livrable : ${livrables}">
+			<h3 th:text="${livrable.titre()}">Titre</h3>
+			<p class="texte-long" th:unless="${#strings.isEmpty(livrable.description())}" th:text="${livrable.description()}">Description</p>
+			<p th:unless="${#strings.isEmpty(livrable.url())}"><a target="_blank" rel="noopener noreferrer"
+				th:href="${livrable.url()}" th:text="${livrable.url()}">Lien</a></p>
+			<p class="secondaire" th:text="|Déposé le ${#temporals.format(livrable.dateDepot(), 'dd/MM/yyyy à HH:mm')}|">Date</p>
+		</li>
+	</ul>
+</section>
+
+<th:block th:fragment="listeObservations(observations)">
+	<p class="secondaire" th:if="${observations.isEmpty()}">Aucune observation pour le moment.</p>
+	<ul class="liste-suivi" th:unless="${observations.isEmpty()}">
+		<li th:each="observation : ${observations}">
+			<span class="etat" th:classappend="${observation.type().name()}" th:text="${observation.libelleType()}">Type</span>
+			<p class="texte-long" th:text="${observation.contenu()}">Contenu</p>
+			<p class="secondaire" th:text="|${observation.auteur()}, le ${#temporals.format(observation.dateCreation(), 'dd/MM/yyyy à HH:mm')}|">Auteur</p>
+		</li>
+	</ul>
+</th:block>
+
+<!-- modifiable : affiche les actions réservées à l'encadrant d'un stage en cours. -->
+<th:block th:fragment="listeReunions(reunions, modifiable)">
+	<p class="secondaire" th:if="${reunions.isEmpty()}">Aucune réunion pour le moment.</p>
+	<ul class="liste-suivi" th:unless="${reunions.isEmpty()}">
+		<li th:each="reunion : ${reunions}" th:with="date=${#temporals.format(reunion.dateHeure(), 'dd/MM/yyyy à HH:mm')}">
+			<h3><th:block th:text="${date}">Date</th:block>
+				<span class="etat" th:classappend="${reunion.statut().name()}" th:text="${reunion.libelleStatut()}">Statut</span></h3>
+			<p th:text="${reunion.ordreDuJour()}">Ordre du jour</p>
+			<p class="secondaire" th:with="lien=${#strings.startsWith(reunion.lieu(), 'https://') or #strings.startsWith(reunion.lieu(), 'http://')}">
+				<a th:if="${lien}" target="_blank" rel="noopener noreferrer" th:href="${reunion.lieu()}" th:text="${reunion.lieu()}">Lien</a>
+				<th:block th:unless="${lien}" th:text="${reunion.lieu()}">Lieu</th:block>
+			</p>
+			<p class="texte-long" th:unless="${#strings.isEmpty(reunion.compteRendu())}"
+				th:text="|Compte rendu : ${reunion.compteRendu()}|">Compte rendu</p>
+			<div class="actions" th:if="${modifiable}">
+				<a class="bouton discret" th:href="@{/enseignant/reunions/{id}/modifier(id=${reunion.id()})}"
+					th:aria-label="|Modifier la réunion du ${date}|">Modifier</a>
+				<form th:action="@{/enseignant/reunions/{id}/supprimer(id=${reunion.id()})}" method="post"
+					th:data-confirmation="|Supprimer la réunion du ${date} ?|">
+					<button type="submit" class="bouton danger" th:aria-label="|Supprimer la réunion du ${date}|">Supprimer</button>
+				</form>
+			</div>
+		</li>
+	</ul>
+</th:block>
+
+<!-- modifiable : ajoute la colonne de validation, réservée à l'encadrant d'un stage en cours. -->
+<section th:fragment="etapes(stage, modifiable)">
+	<h2>Étapes du stage</h2>
+	<div class="tableau" tabindex="0" role="region" aria-label="Étapes du stage">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Étape</th>
+					<th scope="col">Statut</th>
+					<th scope="col">Avancement déclaré</th>
+					<th scope="col">Validation</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="etape : ${stage.etapes()}">
+					<th scope="row" th:text="|${etape.ordre()}. ${etape.libelle()}|">Étape</th>
+					<td><span class="etat" th:classappend="${etape.statut().name()}" th:text="${etape.libelleStatut()}">Statut</span></td>
+					<td th:insert="~{fragments/dossier :: progression(${etape.avancement()})}"></td>
+					<td>
+						<th:block th:if="${etape.dateValidation() != null}"
+							th:text="|Le ${#temporals.format(etape.dateValidation(), 'dd/MM/yyyy')}|">Date</th:block>
+						<form th:if="${modifiable and etape.validable()}" method="post"
+							th:action="@{/enseignant/stages/{stageId}/etapes/{id}/valider(stageId=${stage.id()},id=${etape.id()})}"
+							th:data-confirmation="|Valider définitivement l'étape « ${etape.libelle()} » ?|">
+							<button type="submit" class="bouton" th:aria-label="|Valider l'étape ${etape.libelle()}|">Valider</button>
+						</form>
+						<span class="secondaire" th:if="${etape.dateValidation() == null and !(modifiable and etape.validable())}">En attente</span>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</section>
+
+</body>
+</html>

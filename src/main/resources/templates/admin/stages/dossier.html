@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Dossier de stage', 'stages', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1" th:with="stage=${dossier.stage()},statut=${stage.statut().name()}">
+	<div class="barre-titre">
+		<h1 th:text="${stage.sujet()}">Sujet du stage</h1>
+		<div class="actions">
+			<form th:if="${statut == 'PLANIFIE'}" method="post" th:action="@{/admin/stages/{id}/statut(id=${stage.id()})}">
+				<input type="hidden" name="statut" value="EN_COURS">
+				<button type="submit" class="bouton">Démarrer le stage</button>
+			</form>
+			<form th:if="${statut == 'EN_COURS'}" method="post" th:action="@{/admin/stages/{id}/statut(id=${stage.id()})}"
+				data-confirmation="Terminer ce stage ? Son suivi ne sera plus modifiable.">
+				<input type="hidden" name="statut" value="TERMINE">
+				<button type="submit" class="bouton">Terminer le stage</button>
+			</form>
+			<a class="bouton discret" th:href="@{/admin/stages/{id}/modifier(id=${stage.id()})}">Modifier</a>
+			<a class="bouton discret" th:href="@{/admin/etudiants/{id}/encadrant(id=${stage.etudiant().id()})}"
+				th:text="${stage.etudiant().encadrantId() == null} ? 'Affecter un encadrant' : 'Changer l\'encadrant'">Encadrant</a>
+			<form th:if="${statut == 'PLANIFIE'}" method="post" th:action="@{/admin/stages/{id}/supprimer(id=${stage.id()})}"
+				data-confirmation="Supprimer définitivement ce stage ?">
+				<button type="submit" class="bouton danger">Supprimer</button>
+			</form>
+		</div>
+	</div>
+
+	<section th:replace="~{fragments/dossier :: informations(${stage})}"></section>
+	<section th:replace="~{fragments/dossier :: etapes(${stage}, false)}"></section>
+	<div class="colonnes">
+		<section class="carte">
+			<h2>Réunions de suivi</h2>
+			<th:block th:replace="~{fragments/dossier :: listeReunions(${dossier.reunions()}, false)}"></th:block>
+		</section>
+		<section class="carte">
+			<h2>Observations et recommandations</h2>
+			<th:block th:replace="~{fragments/dossier :: listeObservations(${dossier.observations()})}"></th:block>
+		</section>
+		<section th:replace="~{fragments/dossier :: declarations(${dossier.declarations()})}"></section>
+		<section th:replace="~{fragments/dossier :: livrables(${dossier.livrables()})}"></section>
+	</div>
+	<p><a th:href="@{/admin/stages}">Retour à la liste des stages</a></p>
+</main>
+</body>
+</html>

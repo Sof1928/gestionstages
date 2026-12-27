@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Administration', 'accueil', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1">
+	<h1>Administration des stages</h1>
+
+	<p class="message info" th:if="${statistiques.etudiantsSansEncadrant() > 0}">
+		Étudiants à affecter à un encadrant : <strong th:text="${statistiques.etudiantsSansEncadrant()}">0</strong>.
+		<a th:href="@{/admin/etudiants}">Voir les étudiants</a>
+	</p>
+	<p class="message info" th:if="${statistiques.etudiantsSansStage() > 0}">
+		Étudiants encore sans stage : <strong th:text="${statistiques.etudiantsSansStage()}">0</strong>.
+		<a th:href="@{/admin/stages/nouveau}">Créer un stage</a>
+	</p>
+
+	<div class="grille">
+		<section class="carte">
+			<h2><a th:href="@{/admin/etudiants}">Étudiants</a></h2>
+			<p>Gérer les comptes et affecter un encadrant à chaque étudiant.</p>
+		</section>
+		<section class="carte">
+			<h2><a th:href="@{/admin/enseignants}">Enseignants</a></h2>
+			<p>Gérer les comptes des enseignants encadrants.</p>
+		</section>
+		<section class="carte">
+			<h2><a th:href="@{/admin/entreprises}">Entreprises</a></h2>
+			<p>Gérer les entreprises d'accueil et leurs coordonnées.</p>
+		</section>
+		<section class="carte">
+			<h2><a th:href="@{/admin/stages}">Stages</a></h2>
+			<p>Créer, consulter et faire avancer les stages.</p>
+		</section>
+		<section class="carte">
+			<h2><a th:href="@{/admin/statistiques}">Statistiques</a></h2>
+			<p>Suivre la répartition et la progression des stages.</p>
+		</section>
+	</div>
+</main>
+</body>
+</html>

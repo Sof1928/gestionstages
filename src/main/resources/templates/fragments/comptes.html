@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- État et actions communes aux comptes des étudiants et des enseignants. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<span class="etat" th:fragment="etat(actif)" th:classappend="${actif} ? 'actif' : 'inactif'"
+	th:text="${actif} ? 'Actif' : 'Désactivé'">Actif</span>
+
+<th:block th:fragment="boutons(racine, id, nomComplet, actif)">
+	<form th:action="@{{racine}/{id}/activation(racine=${racine},id=${id})}" method="post"
+		th:data-confirmation="${actif} ? |Désactiver le compte de ${nomComplet} ?|">
+		<input type="hidden" name="actif" th:value="${!actif}">
+		<button type="submit" class="bouton discret" th:text="${actif} ? 'Désactiver' : 'Activer'"
+			th:aria-label="|${actif ? 'Désactiver' : 'Activer'} ${nomComplet}|">Désactiver</button>
+	</form>
+	<form th:action="@{{racine}/{id}/supprimer(racine=${racine},id=${id})}" method="post"
+		th:data-confirmation="|Supprimer définitivement ${nomComplet} ?|">
+		<button type="submit" class="bouton danger" th:aria-label="|Supprimer ${nomComplet}|">Supprimer</button>
+	</form>
+</th:block>
+
+</body>
+</html>

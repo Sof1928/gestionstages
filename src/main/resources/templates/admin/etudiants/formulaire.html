@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page(${id == null ? 'Ajouter un étudiant' : 'Modifier un étudiant'}, 'etudiants', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1">
+	<h1 th:text="${id == null} ? 'Ajouter un étudiant' : 'Modifier un étudiant'">Étudiant</h1>
+
+	<form class="carte formulaire" method="post" th:object="${formulaire}"
+		th:action="${id == null} ? @{/admin/etudiants} : @{/admin/etudiants/{id}(id=${id})}">
+		<p th:replace="~{fragments/champs :: erreurGenerale}"></p>
+		<div th:replace="~{fragments/champs :: texte('nom', 'Nom', 'text', true, 80)}"></div>
+		<div th:replace="~{fragments/champs :: texte('prenom', 'Prénom', 'text', true, 80)}"></div>
+		<div th:replace="~{fragments/champs :: texte('email', 'Email', 'email', true, 150)}"></div>
+		<div th:replace="~{fragments/champs :: motDePasse(${id == null})}"></div>
+		<div th:replace="~{fragments/champs :: texte('matricule', 'Matricule', 'text', true, 20)}"></div>
+		<div th:replace="~{fragments/champs :: texte('filiere', 'Filière', 'text', true, 100)}"></div>
+		<div th:replace="~{fragments/champs :: texte('niveau', 'Niveau', 'text', true, 50)}"></div>
+		<div class="actions">
+			<button type="submit" class="bouton">Enregistrer</button>
+			<a class="bouton discret" th:href="@{/admin/etudiants}">Annuler</a>
+		</div>
+	</form>
+</main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Étudiants', 'etudiants', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1">
+	<div class="barre-titre">
+		<h1>Étudiants</h1>
+		<a class="bouton" th:href="@{/admin/etudiants/nouveau}">Ajouter un étudiant</a>
+	</div>
+
+	<p class="carte" th:if="${etudiants.isEmpty()}">Aucun étudiant pour le moment.</p>
+	<div class="tableau" tabindex="0" role="region" aria-label="Liste des étudiants" th:unless="${etudiants.isEmpty()}">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Étudiant</th>
+					<th scope="col">Matricule</th>
+					<th scope="col">Formation</th>
+					<th scope="col">Encadrant</th>
+					<th scope="col">Compte</th>
+					<th scope="col">Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="etudiant : ${etudiants}" th:with="nomComplet=|${etudiant.prenom()} ${etudiant.nom()}|">
+					<th scope="row">
+						<th:block th:text="${nomComplet}">Prénom Nom</th:block>
+						<br><span class="secondaire" th:text="${etudiant.email()}">email</span>
+					</th>
+					<td th:text="${etudiant.matricule()}">MAT-1</td>
+					<td th:text="|${etudiant.filiere()}, ${etudiant.niveau()}|">Filière, niveau</td>
+					<td>
+						<th:block th:text="${etudiant.nomEncadrant()} ?: 'Non affecté'">Encadrant</th:block>
+						<br><a th:href="@{/admin/etudiants/{id}/encadrant(id=${etudiant.id()})}"
+							th:text="${etudiant.encadrantId() == null} ? 'Affecter' : 'Changer'"
+							th:aria-label="|${etudiant.encadrantId() == null ? 'Affecter un encadrant à' : 'Changer l''encadrant de'} ${nomComplet}|">Affecter</a>
+					</td>
+					<td><span th:replace="~{fragments/comptes :: etat(${etudiant.actif()})}">Actif</span></td>
+					<td>
+						<div class="actions">
+							<a class="bouton discret" th:href="@{/admin/etudiants/{id}/modifier(id=${etudiant.id()})}"
+								th:aria-label="|Modifier ${nomComplet}|">Modifier</a>
+							<th:block th:replace="~{fragments/comptes :: boutons('/admin/etudiants', ${etudiant.id()}, ${nomComplet}, ${etudiant.actif()})}"></th:block>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</main>
+</body>
+</html>

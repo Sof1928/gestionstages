@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/gabarit :: page('Affecter un encadrant', 'etudiants', ~{::main})}">
+<body>
+<main id="contenu-principal" tabindex="-1">
+	<h1>Affecter un encadrant</h1>
+
+	<div class="carte formulaire">
+		<dl class="definitions">
+			<div><dt>Étudiant</dt><dd th:text="|${etudiant.prenom()} ${etudiant.nom()} (${etudiant.matricule()})|">Étudiant</dd></div>
+			<div><dt>Encadrant actuel</dt><dd th:text="${etudiant.nomEncadrant()} ?: 'Aucun'">Aucun</dd></div>
+		</dl>
+	</div>
+
+	<p class="carte formulaire" th:if="${enseignants.isEmpty()}">
+		Aucun enseignant actif. <a th:href="@{/admin/enseignants/nouveau}">Ajouter un enseignant</a>
+	</p>
+	<form class="carte formulaire" method="post" th:unless="${enseignants.isEmpty()}" th:object="${formulaire}"
+		th:action="@{/admin/etudiants/{id}/encadrant(id=${etudiant.id()})}">
+		<p th:replace="~{fragments/champs :: erreurGenerale}"></p>
+		<div class="champ">
+			<label for="enseignantId">Enseignant<span class="obligatoire"> (obligatoire)</span></label>
+			<select th:field="*{enseignantId}" required th:aria-invalid="${#fields.hasErrors('enseignantId')} ? 'true'"
+				th:aria-describedby="${#fields.hasErrors('enseignantId')} ? 'enseignantId-erreur'">
+				<option value="">Choisir un enseignant</option>
+				<option th:each="enseignant : ${enseignants}" th:value="${enseignant.id()}"
+					th:text="|${enseignant.prenom()} ${enseignant.nom()} – ${enseignant.specialite()}|">Enseignant</option>
+			</select>
+			<p th:replace="~{fragments/champs :: erreur('enseignantId')}"></p>
+		</div>
+		<p class="secondaire" th:if="${etudiant.encadrantId() != null}">Le nouvel encadrant reprendra tout le dossier de suivi.</p>
+		<div class="actions">
+			<button type="submit" class="bouton">Affecter</button>
+			<a class="bouton discret" th:href="@{/admin/etudiants}">Annuler</a>
+		</div>
+	</form>
+</main>
+</body>
+</html>
