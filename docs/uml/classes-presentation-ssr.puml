@@ -1,0 +1,113 @@
+@startuml classes-presentation-ssr
+!include style.iuml
+skinparam linetype polyline
+title Couche présentation SSR : contrôleurs MVC
+
+package "controller.web" {
+	class AccueilController << @Controller >> {
+		connexion()
+		accueil()
+	}
+	class AdminController << @Controller >> {
+		accueil()
+		statistiques()
+	}
+	class AdminEtudiantController << @Controller >> {
+		lister()
+		nouveau()
+		creer()
+		modifier()
+		enregistrer()
+		changerActivation()
+		supprimer()
+		choisirEncadrant()
+		affecterEncadrant()
+	}
+	class AdminEnseignantController << @Controller >> {
+		lister()
+		nouveau()
+		creer()
+		modifier()
+		enregistrer()
+		changerActivation()
+		supprimer()
+	}
+	class AdminEntrepriseController << @Controller >> {
+		lister()
+		nouvelle()
+		creer()
+		modifier()
+		enregistrer()
+		supprimer()
+	}
+	class AdminStageController << @Controller >> {
+		lister()
+		consulter()
+		nouveau()
+		creer()
+		modifier()
+		enregistrer()
+		changerStatut()
+		supprimer()
+	}
+	class EnseignantController << @Controller >> {
+		listerEtudiants()
+		consulter()
+		ajouterObservation()
+		validerEtape()
+	}
+	class ReunionController << @Controller >> {
+		nouvelle()
+		creer()
+		modifier()
+		enregistrer()
+		supprimer()
+	}
+	class EtudiantController << @Controller >> {
+		stage()
+	}
+	class ErreursWeb << @ControllerAdvice >> {
+		introuvable()
+		conflit()
+		conflitEnBase()
+	}
+	class Actions << utilitaire >> {
+		{static} enregistrer(erreurs, action) : boolean
+		{static} executer(redirection, succes, action)
+	}
+}
+
+package "service" {
+	class StatistiquesService
+	class EtudiantService
+	class EnseignantService
+	class EntrepriseService
+	class StageService
+	class DossierService
+	class ObservationService
+	class EtapeService
+	class ReunionService
+}
+
+AdminController --> StatistiquesService
+AdminEtudiantController --> EtudiantService
+AdminEtudiantController --> EnseignantService
+AdminEnseignantController --> EnseignantService
+AdminEntrepriseController --> EntrepriseService
+AdminStageController --> StageService
+AdminStageController --> DossierService
+AdminStageController --> EtudiantService
+AdminStageController --> EntrepriseService
+EnseignantController --> StageService
+EnseignantController --> DossierService
+EnseignantController --> ObservationService
+EnseignantController --> EtapeService
+ReunionController --> ReunionService
+ReunionController --> DossierService
+
+' Mise en page : les classes sans service occupent une première rangée
+AccueilController -[hidden]down-> AdminEtudiantController
+EtudiantController -[hidden]down-> AdminEnseignantController
+Actions -[hidden]down-> AdminStageController
+ErreursWeb -[hidden]down-> EnseignantController
+@enduml

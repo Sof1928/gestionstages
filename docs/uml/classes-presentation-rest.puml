@@ -1,0 +1,48 @@
+@startuml classes-presentation-rest
+!include style.iuml
+skinparam linetype polyline
+left to right direction
+title Couche présentation REST : contrôleurs de l'API
+
+package "controller.api" {
+	class EtudiantApiController << @RestController >> {
+		consulterStage() : StageDto
+		listerObservations() : List<ObservationDto>
+		listerReunions() : List<ReunionDto>
+		listerAvancements() : List<DeclarationAvancementDto>
+		declarerAvancement(AvancementRequete) : DeclarationAvancementDto
+		listerLivrables() : List<LivrableDto>
+		deposerLivrable(LivrableRequete) : LivrableDto
+		modifierLivrable(LivrableRequete) : LivrableDto
+		supprimerLivrable()
+	}
+	class AdminApiController << @RestController >> {
+		statistiques() : StatistiquesDto
+	}
+	class RouteInconnueController << @RestController >> {
+		refuser()
+	}
+	class ErreursRest << @RestControllerAdvice >> {
+		introuvable() : ProblemDetail
+		conflit() : ProblemDetail
+		conflitEnBase() : ProblemDetail
+		erreurInattendue() : ProblemDetail
+	}
+}
+
+package "service" {
+	class StageService
+	class EtapeService
+	class LivrableService
+	class ObservationService
+	class ReunionService
+	class StatistiquesService
+}
+
+EtudiantApiController --> StageService
+EtudiantApiController --> EtapeService
+EtudiantApiController --> LivrableService
+EtudiantApiController --> ObservationService
+EtudiantApiController --> ReunionService
+AdminApiController --> StatistiquesService
+@enduml

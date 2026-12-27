@@ -1,0 +1,40 @@
+@startuml classes-securite
+!include style.iuml
+title Sécurité : deux chaînes de filtres et une seule session
+
+interface UserDetailsService << Spring Security >>
+interface UserDetails << Spring Security >>
+interface AuthenticationEntryPoint << Spring Security >>
+interface AccessDeniedHandler << Spring Security >>
+
+package "security" {
+	class SecurityConfig << @Configuration >> {
+		~chaineApi(http, erreurs) : SecurityFilterChain
+		~chaineWeb(http) : SecurityFilterChain
+	}
+	class ErreursApi << @Component >> {
+		commence() : 401 ProblemDetail
+		handle() : 403 ProblemDetail
+	}
+	class UtilisateurConnecteService << @Service >> {
+		loadUserByUsername(email) : UserDetails
+	}
+	class UtilisateurConnecte {
+		-id : Long
+		-nomComplet : String
+		-email : String
+		-role : Role
+		-actif : boolean
+		eraseCredentials()
+	}
+}
+interface UtilisateurRepository
+
+UserDetailsService <|.. UtilisateurConnecteService
+UserDetails <|.. UtilisateurConnecte
+AuthenticationEntryPoint <|.. ErreursApi
+AccessDeniedHandler <|.. ErreursApi
+SecurityConfig ..> ErreursApi : chaîne /api/**
+UtilisateurConnecteService --> UtilisateurRepository
+UtilisateurConnecteService ..> UtilisateurConnecte : crée
+@enduml

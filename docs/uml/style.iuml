@@ -1,0 +1,12 @@
+' Apparence commune à tous les diagrammes
+hide empty members
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam roundCorner 6
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam class {
+	BackgroundColor #F4F7FA
+	BorderColor #17456B
+	ArrowColor #17456B
+}

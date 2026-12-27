@@ -1,0 +1,135 @@
+@startuml classes-domaine
+!include style.iuml
+title Couche domaine : entités JPA et énumérations
+
+abstract class Utilisateur << @Entity, JOINED >> {
+	-id : Long
+	-nom : String
+	-prenom : String
+	-email : String {unique}
+	-motDePasse : String
+	-actif : boolean
+	{abstract} getRole() : Role
+	getNomComplet() : String
+}
+class Administrateur << @Entity >>
+class Enseignant << @Entity >> {
+	-specialite : String
+}
+class Etudiant << @Entity >> {
+	-matricule : String {unique}
+	-filiere : String
+	-niveau : String
+}
+class Entreprise << @Entity >> {
+	-id : Long
+	-nom : String {unique}
+	-secteurActivite : String
+	-adresse : String
+	-ville : String
+	-email : String
+	-telephone : String
+}
+class Stage << @Entity >> {
+	-id : Long
+	-sujet : String
+	-description : String
+	-dateDebut : LocalDate
+	-dateFin : LocalDate
+	-statut : StatutStage
+	-nomTuteur : String
+	-emailTuteur : String
+	getProgression() : int
+}
+class Etape << @Entity >> {
+	-id : Long
+	-type : TypeEtape
+	-ordre : int
+	-statut : StatutEtape
+	-avancement : int
+	-dateValidation : LocalDateTime
+	declarerAvancement(pourcentage)
+	valider(date)
+	motifRefusValidation() : Optional<String>
+}
+class DeclarationAvancement << @Entity >> {
+	-id : Long
+	-pourcentage : int
+	-description : String
+	-dateDeclaration : LocalDateTime
+}
+class Reunion << @Entity >> {
+	-id : Long
+	-dateHeure : LocalDateTime
+	-lieu : String
+	-ordreDuJour : String
+	-compteRendu : String
+	-statut : StatutReunion
+}
+class Observation << @Entity >> {
+	-id : Long
+	-type : TypeObservation
+	-contenu : String
+	-dateCreation : LocalDateTime
+}
+class Livrable << @Entity >> {
+	-id : Long
+	-titre : String
+	-description : String
+	-url : String
+	-dateDepot : LocalDateTime
+}
+
+enum Role {
+	ADMIN
+	ENSEIGNANT
+	ETUDIANT
+}
+enum StatutStage {
+	PLANIFIE
+	EN_COURS
+	TERMINE
+}
+enum StatutEtape {
+	A_FAIRE
+	EN_COURS
+	VALIDEE
+}
+enum TypeEtape {
+	CADRAGE
+	CONCEPTION
+	REALISATION
+	RAPPORT
+	SOUTENANCE
+}
+enum StatutReunion {
+	PLANIFIEE
+	TENUE
+	ANNULEE
+}
+enum TypeObservation {
+	OBSERVATION
+	RECOMMANDATION
+}
+
+Utilisateur <|-- Administrateur
+Utilisateur <|-- Enseignant
+Utilisateur <|-- Etudiant
+
+Etudiant "*" --> "0..1" Enseignant : encadrant
+Stage "0..1" --> "1" Etudiant : etudiant
+Stage "*" --> "1" Entreprise : entreprise
+Stage "1" *--> "5" Etape : etapes
+DeclarationAvancement "*" --> "1" Etape : etape
+Reunion "*" --> "1" Stage : stage
+Observation "*" --> "1" Stage : stage
+Observation "*" --> "1" Enseignant : auteur
+Livrable "*" --> "1" Stage : stage
+
+Utilisateur ..> Role
+Stage ..> StatutStage
+Etape ..> StatutEtape
+Etape ..> TypeEtape
+Reunion ..> StatutReunion
+Observation ..> TypeObservation
+@enduml

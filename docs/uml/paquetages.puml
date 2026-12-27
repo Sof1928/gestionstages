@@ -1,0 +1,56 @@
+@startuml paquetages
+!include style.iuml
+skinparam linetype polyline
+title Diagramme de paquetages
+
+package "resources" {
+	package "templates" as templates
+	package "static" as statique
+}
+
+package "tn.iit.gestionstages" {
+	package "controller" {
+		package "web" as web
+		package "api" as api
+	}
+	package "security" as security
+	package "service" as service
+	package "mapper" as mapper
+	package "dto" as dto
+	package "repository" as repository
+	package "entity" as entity
+	package "exception" as exception
+	package "config" as config
+}
+
+web ..> templates : affiche
+templates ..> statique : charge
+statique ..> api : fetch (JSON)
+
+web ..> service
+web ..> dto
+web ..> mapper
+web ..> security
+api ..> service
+api ..> dto
+api ..> security
+
+service ..> repository
+service ..> mapper
+service ..> dto
+mapper ..> dto
+mapper ..> entity
+service ..> entity
+repository ..> entity
+security ..> repository
+security ..> entity
+config ..> service
+config ..> repository
+
+note bottom of exception
+  Utilisé par service, controller et security.
+  Pour la lisibilité, ces flèches ne sont pas tracées,
+  ni l'usage des énumérations de entity
+  par dto, web et config.
+end note
+@enduml

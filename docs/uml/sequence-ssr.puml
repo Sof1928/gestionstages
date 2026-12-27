@@ -1,0 +1,49 @@
+@startuml sequence-ssr
+!include style.iuml
+title Scénario SSR : un encadrant ajoute une recommandation
+
+actor Enseignant
+participant "Navigateur" as nav
+participant "chaineWeb\n(Spring Security)" as secu
+participant "EnseignantController" as ctrl
+participant "ObservationService" as service
+participant "AccesStage" as acces
+participant "Repositories" as repo
+database "MySQL" as base
+participant "Thymeleaf" as vue
+
+Enseignant -> nav : remplit et envoie le formulaire
+nav -> secu : POST /enseignant/stages/{id}/observations\n(session, jeton CSRF)
+secu -> secu : vérifie le jeton et le rôle ENSEIGNANT
+secu -> ctrl : ajouterObservation()
+ctrl -> ctrl : validation de ObservationFormulaire
+
+alt saisie invalide
+	ctrl -> vue : dossier, saisie et erreurs
+	vue --> nav : 200, HTML avec l'erreur près du champ
+else saisie valide
+	ctrl -> service : ajouter(enseignantId, stageId, formulaire)
+	activate service
+	service -> acces : encadrePar(enseignantId, stageId)
+	acces -> repo : findAvecDetailsById(stageId)
+	repo -> base : SELECT
+	base --> repo : stage, étudiant, encadrant
+	repo --> acces : Stage
+	alt le stage est suivi par un autre enseignant
+		acces --> secu : AccesRefuseException
+		secu --> nav : page 403
+	else le stage est le sien
+		acces --> service : Stage
+		service -> acces : verifierEnCours(stage)
+		service -> repo : save(Observation)
+		repo -> base : INSERT
+		service --> ctrl : ObservationDto
+		deactivate service
+		ctrl --> nav : 302 vers le dossier, message de succès
+		nav -> ctrl : GET /enseignant/stages/{id}
+		ctrl -> vue : DossierStageDto
+		vue --> nav : 200, page HTML complète
+		nav --> Enseignant : dossier à jour
+	end
+end
+@enduml

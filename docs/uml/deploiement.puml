@@ -1,0 +1,33 @@
+@startuml deploiement
+!include style.iuml
+skinparam linetype polyline
+title Diagramme de déploiement
+
+node "Poste de l'utilisateur" as poste {
+	component "Navigateur web" as navigateur
+}
+
+node "Serveur Docker" as serveur {
+	node "réseau gestionstages_default" as reseau {
+		node "conteneur application\neclipse-temurin:21-jre-alpine" as conteneurApp {
+			component "Tomcat intégré\ngestionstages (Spring Boot)" as app
+		}
+		node "conteneur mysql\nmysql:8.4" as conteneurBase {
+			database "gestion_stages" as base
+		}
+	}
+	storage "volume\ndonnees_mysql" as volume
+	file ".env" as env
+}
+
+navigateur --> app : HTTP 8080\nHTML (SSR) et JSON (CSR)
+app --> base : JDBC 3306
+base --> volume : /var/lib/mysql
+env ..> conteneurApp : variables d'environnement
+env ..> conteneurBase : variables d'environnement
+
+note bottom of conteneurApp
+  Démarre quand MySQL est « healthy ».
+  Utilisateur sans droits d'administration.
+end note
+@enduml

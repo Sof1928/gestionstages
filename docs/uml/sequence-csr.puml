@@ -1,0 +1,45 @@
+@startuml sequence-csr
+!include style.iuml
+title Scénario CSR : un étudiant déclare son avancement
+
+actor "Étudiant" as etu
+participant "etudiant.js" as js
+participant "api.js\n(fetch)" as api
+participant "chaineApi\n(Spring Security)" as secu
+participant "EtudiantApiController" as ctrl
+participant "EtapeService" as service
+participant "AccesStage" as acces
+participant "Repositories" as repo
+database "MySQL" as base
+
+etu -> js : remplit et envoie le formulaire
+js -> api : appeler('/etapes/{id}/avancements', 'POST', corps)
+api -> secu : POST /api/etudiant/etapes/{id}/avancements\nJSON, jeton CSRF en en-tête
+
+alt session expirée
+	secu --> api : 401 ProblemDetail
+	api --> etu : retour à /connexion?expiree
+else session valide
+	secu -> ctrl : declarerAvancement()
+	alt saisie invalide
+		ctrl --> api : 400 ProblemDetail, un message par champ
+		api --> js : ErreurApi
+		js --> etu : erreurs près des champs, saisie conservée
+	else saisie valide
+		ctrl -> service : declarerAvancement(etudiantId, etapeId, requete)
+		activate service
+		service -> repo : findAvecStageById(etapeId)
+		repo -> base : SELECT
+		service -> acces : verifierEtudiant(), verifierEnCours()
+		service -> repo : save(DeclarationAvancement)
+		repo -> base : INSERT puis UPDATE de l'étape
+		service --> ctrl : DeclarationAvancementDto
+		deactivate service
+		ctrl --> api : 201, JSON
+		api --> js : résultat
+		js -> api : relit le stage et son suivi (GET)
+		api --> js : JSON
+		js --> etu : met à jour la page sans la recharger
+	end
+end
+@enduml

@@ -1,0 +1,78 @@
+@startuml classes-persistance
+!include style.iuml
+title Couche persistance : repositories Spring Data JPA
+
+interface "JpaRepository<T, Long>" as Jpa << Spring Data >>
+
+package "repository" {
+	interface UtilisateurRepository {
+		findByEmail(email) : Optional<Utilisateur>
+		existsByEmail(email) : boolean
+	}
+	interface AdministrateurRepository
+	interface EnseignantRepository {
+		findAllByOrderByNomAscPrenomAsc() : List<Enseignant>
+		findByActifTrueOrderByNomAscPrenomAsc() : List<Enseignant>
+	}
+	interface EtudiantRepository {
+		findAllByOrderByNomAscPrenomAsc() : List<Etudiant>
+		findByEncadrantIdOrderByNomAscPrenomAsc(id) : List<Etudiant>
+		findSansStage() : List<Etudiant>
+		existsByMatriculeIgnoreCase(matricule) : boolean
+		existsByEncadrantId(id) : boolean
+		countByEncadrantIsNull() : long
+	}
+	interface EntrepriseRepository {
+		findAllByOrderByNomAsc() : List<Entreprise>
+		existsByNomIgnoreCase(nom) : boolean
+	}
+	interface StageRepository {
+		findAvecDetailsByOrderByDateDebutDesc() : List<Stage>
+		findAvecDetailsById(id) : Optional<Stage>
+		findAvecDetailsByEtudiantId(id) : Optional<Stage>
+		findAvecDetailsByEtudiantEncadrantIdOrderByDateDebutDesc(id) : List<Stage>
+		existsByEtudiantId(id) : boolean
+		existsByEntrepriseId(id) : boolean
+		countByStatut(statut) : long
+		compterParEntreprise() : List<NombreParLibelle>
+	}
+	interface EtapeRepository {
+		findAvecStageById(id) : Optional<Etape>
+		countByStatut(statut) : long
+	}
+	interface DeclarationAvancementRepository {
+		findByEtapeStageIdOrderByDateDeclarationDesc(id) : List<DeclarationAvancement>
+	}
+	interface ReunionRepository {
+		findByStageIdOrderByDateHeureDesc(id) : List<Reunion>
+		findAvecStageById(id) : Optional<Reunion>
+	}
+	interface ObservationRepository {
+		findByStageIdOrderByDateCreationDesc(id) : List<Observation>
+		existsByAuteurId(id) : boolean
+	}
+	interface LivrableRepository {
+		findByStageIdOrderByDateDepotDesc(id) : List<Livrable>
+		findAvecStageById(id) : Optional<Livrable>
+	}
+	interface NombreParLibelle << projection >> {
+		getLibelle() : String
+		getNombre() : long
+	}
+}
+
+StageRepository .right.> NombreParLibelle
+Jpa <|-- repository
+note right of Jpa : Tous les repositories\nhéritent de JpaRepository.
+
+' Mise en page : trois colonnes
+UtilisateurRepository -[hidden]down- EnseignantRepository
+EnseignantRepository -[hidden]down- EtudiantRepository
+EtudiantRepository -[hidden]down- EntrepriseRepository
+AdministrateurRepository -[hidden]down- StageRepository
+StageRepository -[hidden]down- EtapeRepository
+EtapeRepository -[hidden]down- DeclarationAvancementRepository
+NombreParLibelle -[hidden]down- ReunionRepository
+ReunionRepository -[hidden]down- ObservationRepository
+ObservationRepository -[hidden]down- LivrableRepository
+@enduml

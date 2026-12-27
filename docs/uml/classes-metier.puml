@@ -1,0 +1,122 @@
+@startuml classes-metier
+!include style.iuml
+title Couche métier : services, contrôle par propriétaire et exceptions
+
+package "service" {
+	class EtudiantService << @Service >> {
+		lister()
+		listerSansStage()
+		consulter(id)
+		creer(formulaire)
+		modifier(id, formulaire)
+		affecterEncadrant(etudiantId, enseignantId)
+		changerActivation(id, actif)
+		supprimer(id)
+	}
+	class EnseignantService << @Service >> {
+		lister()
+		listerActifs()
+		consulter(id)
+		creer(formulaire)
+		modifier(id, formulaire)
+		changerActivation(id, actif)
+		supprimer(id)
+	}
+	class AdministrateurService << @Service >> {
+		existeAuMoinsUn()
+		creer(nom, prenom, email, motDePasse)
+	}
+	class EntrepriseService << @Service >> {
+		lister()
+		consulter(id)
+		creer(formulaire)
+		modifier(id, formulaire)
+		supprimer(id)
+	}
+	class StageService << @Service >> {
+		lister()
+		consulter(id)
+		consulterPourEtudiant(etudiantId)
+		listerEtudiantsEncadres(enseignantId)
+		creer(formulaire)
+		modifier(id, formulaire)
+		changerStatut(id, statut)
+		supprimer(id)
+	}
+	class DossierService << @Service >> {
+		consulter(stageId)
+		consulterPourEncadrant(enseignantId, stageId)
+	}
+	class EtapeService << @Service >> {
+		listerDeclarationsPourEtudiant(etudiantId)
+		declarerAvancement(etudiantId, etapeId, requete)
+		valider(enseignantId, etapeId)
+	}
+	class ReunionService << @Service >> {
+		listerPourEtudiant(etudiantId)
+		consulterPourEncadrant(enseignantId, reunionId)
+		creer(enseignantId, stageId, formulaire)
+		modifier(enseignantId, reunionId, formulaire)
+		supprimer(enseignantId, reunionId)
+	}
+	class ObservationService << @Service >> {
+		listerPourEtudiant(etudiantId)
+		ajouter(enseignantId, stageId, formulaire)
+	}
+	class LivrableService << @Service >> {
+		listerPourEtudiant(etudiantId)
+		deposer(etudiantId, requete)
+		modifier(etudiantId, livrableId, requete)
+		supprimer(etudiantId, livrableId)
+	}
+	class StatistiquesService << @Service >> {
+		calculer()
+	}
+	class GestionComptes << @Component >> {
+		~verifierEmailDisponible(email)
+		~hacher(motDePasse)
+		~modifier(compte, nom, prenom, email, motDePasse)
+	}
+	class AccesStage << @Component >> {
+		~parId(stageId)
+		~deLEtudiant(etudiantId)
+		~encadrePar(enseignantId, stageId)
+		~verifierEncadrant(stage, enseignantId)
+		~verifierEtudiant(stage, etudiantId)
+		~verifierEnCours(stage)
+	}
+}
+
+EtudiantService --> GestionComptes
+EnseignantService --> GestionComptes
+AdministrateurService --> GestionComptes
+StageService --> AccesStage
+DossierService --> AccesStage
+EtapeService --> AccesStage
+ReunionService --> AccesStage
+ObservationService --> AccesStage
+LivrableService --> AccesStage
+
+package "exception" {
+	class RessourceIntrouvableException << 404 >>
+	class RegleMetierException << 409 >>
+	class ChampInvalideException {
+		-champ : String
+	}
+	class AccesRefuseException << 403 >>
+	class "AccessDeniedException" as ADE << Spring Security >>
+	RegleMetierException <|-- ChampInvalideException
+	ADE <|-- AccesRefuseException
+}
+
+GestionComptes ..> ChampInvalideException : lève
+AccesStage ..> RessourceIntrouvableException : lève
+AccesStage ..> AccesRefuseException : lève
+AccesStage ..> RegleMetierException : lève
+
+' Mise en page : les services sans composant partagé restent à côté des comptes
+StatistiquesService -[hidden]right- EntrepriseService
+EntrepriseService -[hidden]right- AdministrateurService
+GestionComptes -[hidden]down- StageService
+GestionComptes -[hidden]down- LivrableService
+@enduml
