@@ -3,17 +3,35 @@
 	th:replace="~{fragments/gabarit :: page(${id == null ? 'Ajouter une entreprise' : 'Modifier une entreprise'}, 'entreprises', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1">
-	<h1 th:text="${id == null} ? 'Ajouter une entreprise' : 'Modifier une entreprise'">Entreprise</h1>
+	<a class="retour" th:href="@{/admin/entreprises}"><svg th:replace="~{fragments/icones :: icone('retour')}"></svg>Retour aux entreprises</a>
+	<div class="titre-page">
+		<h1 th:text="${id == null} ? 'Ajouter une entreprise' : 'Modifier une entreprise'">Entreprise</h1>
+	</div>
 
 	<form class="carte formulaire" method="post" th:object="${formulaire}"
 		th:action="${id == null} ? @{/admin/entreprises} : @{/admin/entreprises/{id}(id=${id})}">
 		<p th:replace="~{fragments/champs :: erreurGenerale}"></p>
-		<div th:replace="~{fragments/champs :: texte('nom', 'Nom', 'text', true, 150)}"></div>
-		<div th:replace="~{fragments/champs :: texte('secteurActivite', 'Secteur d\'activité', 'text', true, 100)}"></div>
-		<div th:replace="~{fragments/champs :: texte('adresse', 'Adresse', 'text', false, 200)}"></div>
-		<div th:replace="~{fragments/champs :: texte('ville', 'Ville', 'text', true, 80)}"></div>
-		<div th:replace="~{fragments/champs :: texte('email', 'Email', 'email', false, 150)}"></div>
-		<div th:replace="~{fragments/champs :: texte('telephone', 'Téléphone', 'tel', false, 20)}"></div>
+		<fieldset class="groupe">
+			<legend>Entreprise</legend>
+			<div class="champs">
+				<div th:replace="~{fragments/champs :: texte('nom', 'Nom', 'text', true, 150)}"></div>
+				<div th:replace="~{fragments/champs :: texte('secteurActivite', 'Secteur d\'activité', 'text', true, 100)}"></div>
+			</div>
+		</fieldset>
+		<fieldset class="groupe">
+			<legend>Adresse</legend>
+			<div class="champs">
+				<div th:replace="~{fragments/champs :: texte('adresse', 'Adresse', 'text', false, 200)}"></div>
+				<div th:replace="~{fragments/champs :: texte('ville', 'Ville', 'text', true, 80)}"></div>
+			</div>
+		</fieldset>
+		<fieldset class="groupe">
+			<legend>Contact</legend>
+			<div class="champs">
+				<div th:replace="~{fragments/champs :: texte('email', 'Email', 'email', false, 150)}"></div>
+				<div th:replace="~{fragments/champs :: texte('telephone', 'Téléphone', 'tel', false, 20)}"></div>
+			</div>
+		</fieldset>
 		<div class="actions">
 			<button type="submit" class="bouton">Enregistrer</button>
 			<a class="bouton discret" th:href="@{/admin/entreprises}">Annuler</a>

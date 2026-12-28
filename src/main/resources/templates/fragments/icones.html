@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<!-- Icône décorative de css/icones.svg : le texte voisin porte toujours le sens. -->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<svg class="icone" aria-hidden="true" th:fragment="icone(nom)"><use th:href="@{|/css/icones.svg#${nom}|}"></use></svg>
+
+</body>
+</html>

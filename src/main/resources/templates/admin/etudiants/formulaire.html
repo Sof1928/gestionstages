@@ -3,18 +3,36 @@
 	th:replace="~{fragments/gabarit :: page(${id == null ? 'Ajouter un étudiant' : 'Modifier un étudiant'}, 'etudiants', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1">
-	<h1 th:text="${id == null} ? 'Ajouter un étudiant' : 'Modifier un étudiant'">Étudiant</h1>
+	<a class="retour" th:href="@{/admin/etudiants}"><svg th:replace="~{fragments/icones :: icone('retour')}"></svg>Retour aux étudiants</a>
+	<div class="titre-page">
+		<h1 th:text="${id == null} ? 'Ajouter un étudiant' : 'Modifier un étudiant'">Étudiant</h1>
+	</div>
 
 	<form class="carte formulaire" method="post" th:object="${formulaire}"
 		th:action="${id == null} ? @{/admin/etudiants} : @{/admin/etudiants/{id}(id=${id})}">
 		<p th:replace="~{fragments/champs :: erreurGenerale}"></p>
-		<div th:replace="~{fragments/champs :: texte('nom', 'Nom', 'text', true, 80)}"></div>
-		<div th:replace="~{fragments/champs :: texte('prenom', 'Prénom', 'text', true, 80)}"></div>
-		<div th:replace="~{fragments/champs :: texte('email', 'Email', 'email', true, 150)}"></div>
-		<div th:replace="~{fragments/champs :: motDePasse(${id == null})}"></div>
-		<div th:replace="~{fragments/champs :: texte('matricule', 'Matricule', 'text', true, 20)}"></div>
-		<div th:replace="~{fragments/champs :: texte('filiere', 'Filière', 'text', true, 100)}"></div>
-		<div th:replace="~{fragments/champs :: texte('niveau', 'Niveau', 'text', true, 50)}"></div>
+		<fieldset class="groupe">
+			<legend>Identité</legend>
+			<div class="champs">
+				<div th:replace="~{fragments/champs :: texte('nom', 'Nom', 'text', true, 80)}"></div>
+				<div th:replace="~{fragments/champs :: texte('prenom', 'Prénom', 'text', true, 80)}"></div>
+			</div>
+		</fieldset>
+		<fieldset class="groupe">
+			<legend>Compte de connexion</legend>
+			<div class="champs">
+				<div th:replace="~{fragments/champs :: texte('email', 'Email', 'email', true, 150)}"></div>
+				<div th:replace="~{fragments/champs :: motDePasse(${id == null})}"></div>
+			</div>
+		</fieldset>
+		<fieldset class="groupe">
+			<legend>Formation</legend>
+			<div class="champs">
+				<div th:replace="~{fragments/champs :: texte('matricule', 'Matricule', 'text', true, 20)}"></div>
+				<div th:replace="~{fragments/champs :: texte('filiere', 'Filière', 'text', true, 100)}"></div>
+				<div th:replace="~{fragments/champs :: texte('niveau', 'Niveau', 'text', true, 50)}"></div>
+			</div>
+		</fieldset>
 		<div class="actions">
 			<button type="submit" class="bouton">Enregistrer</button>
 			<a class="bouton discret" th:href="@{/admin/etudiants}">Annuler</a>

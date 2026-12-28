@@ -3,24 +3,37 @@
 	th:replace="~{fragments/gabarit :: page('Connexion', '', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1" class="connexion">
-	<h1>Connexion</h1>
+	<div class="connexion-formulaire">
+		<h1>Connexion</h1>
 
-	<p class="message erreur" role="alert" th:if="${param.erreur}">Email ou mot de passe incorrect, ou compte désactivé.</p>
-	<p class="message erreur" role="alert" th:if="${param.expiree}">Votre session a expiré : reconnectez-vous.</p>
-	<p class="message succes" role="status" th:if="${param.deconnexion}">Vous êtes déconnecté.</p>
+		<p class="message erreur" role="alert" th:if="${param.erreur}">Email ou mot de passe incorrect, ou compte désactivé.</p>
+		<p class="message erreur" role="alert" th:if="${param.expiree}">Votre session a expiré : reconnectez-vous.</p>
+		<p class="message succes" role="status" th:if="${param.deconnexion}">Vous êtes déconnecté.</p>
 
-	<!-- th:action ajoute le jeton CSRF au formulaire. -->
-	<form class="carte formulaire" th:action="@{/connexion}" method="post">
-		<div class="champ">
-			<label for="email">Email</label>
-			<input type="email" id="email" name="email" autocomplete="username" required autofocus>
-		</div>
-		<div class="champ">
-			<label for="motDePasse">Mot de passe</label>
-			<input type="password" id="motDePasse" name="motDePasse" autocomplete="current-password" required>
-		</div>
-		<button type="submit" class="bouton">Se connecter</button>
-	</form>
+		<!-- th:action ajoute le jeton CSRF au formulaire. -->
+		<form th:action="@{/connexion}" method="post">
+			<div class="champ">
+				<label for="email">Email</label>
+				<input type="email" id="email" name="email" autocomplete="username" required autofocus>
+			</div>
+			<div class="champ">
+				<label for="motDePasse">Mot de passe</label>
+				<input type="password" id="motDePasse" name="motDePasse" autocomplete="current-password" required>
+			</div>
+			<button type="submit" class="bouton">Se connecter</button>
+		</form>
+	</div>
+	<section class="connexion-presentation">
+		<h2>Votre stage, étape par étape</h2>
+		<p>Un espace commun à l'administration, aux enseignants encadrants et aux étudiants stagiaires.</p>
+		<ol class="marches">
+			<li><span>Cadrage du sujet</span></li>
+			<li><span>Analyse et conception</span></li>
+			<li><span>Réalisation</span></li>
+			<li><span>Rédaction du rapport</span></li>
+			<li><span>Préparation de la soutenance</span></li>
+		</ol>
+	</section>
 </main>
 </body>
 </html>

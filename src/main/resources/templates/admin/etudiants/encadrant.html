@@ -3,7 +3,10 @@
 	th:replace="~{fragments/gabarit :: page('Affecter un encadrant', 'etudiants', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1">
-	<h1>Affecter un encadrant</h1>
+	<a class="retour" th:href="@{/admin/etudiants}"><svg th:replace="~{fragments/icones :: icone('retour')}"></svg>Retour aux étudiants</a>
+	<div class="titre-page">
+		<h1>Affecter un encadrant</h1>
+	</div>
 
 	<div class="carte formulaire">
 		<dl class="definitions">

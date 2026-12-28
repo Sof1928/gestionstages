@@ -4,19 +4,19 @@
 	th:replace="~{fragments/gabarit :: page('Statistiques', 'statistiques', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1" th:data-api="@{/api/admin}" th:data-connexion="@{/connexion?expiree}">
-	<div class="barre-titre">
+	<div class="titre-page">
 		<h1>Statistiques des stages</h1>
-		<button type="button" class="bouton discret" id="actualiser">Actualiser</button>
+		<button type="button" class="bouton discret" id="actualiser"><svg th:replace="~{fragments/icones :: icone('actualiser')}"></svg>Actualiser</button>
 	</div>
 	<th:block th:replace="~{fragments/csr :: etats}"></th:block>
 
 	<div id="donnees" hidden>
-		<dl id="indicateurs" class="grille"></dl>
-		<p id="aucun-stage" class="carte" hidden>Aucun stage pour le moment : les répartitions s'afficheront ici.</p>
-		<div id="repartitions" class="colonnes" hidden>
+		<dl id="indicateurs" class="indicateurs"></dl>
+		<p id="aucun-stage" class="carte vide" hidden>Aucun stage pour le moment : les répartitions s'afficheront ici.</p>
+		<div id="repartitions" class="colonnes egales" hidden>
 			<section>
 				<h2>Stages par statut</h2>
-				<div class="tableau" tabindex="0" role="region" aria-label="Stages par statut">
+				<div class="tableau repartition" tabindex="0" role="region" aria-label="Stages par statut">
 					<table>
 						<thead>
 							<tr>
@@ -32,7 +32,7 @@
 			</section>
 			<section>
 				<h2>Stages par entreprise</h2>
-				<div class="tableau" tabindex="0" role="region" aria-label="Stages par entreprise">
+				<div class="tableau repartition" tabindex="0" role="region" aria-label="Stages par entreprise">
 					<table>
 						<thead>
 							<tr>

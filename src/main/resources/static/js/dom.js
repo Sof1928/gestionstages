@@ -33,7 +33,7 @@ export const etat = (code, libelle) => creer('span', { class: `etat ${code}` }, 
 
 export function progression(valeur) {
 	const barre = creer('progress', { max: 100, value: valeur, 'aria-label': 'Progression' });
-	return [barre, ' ', creer('span', { class: 'nombre' }, `${valeur} %`)];
+	return creer('span', { class: 'progression' }, barre, creer('span', { class: 'nombre' }, `${valeur} %`));
 }
 
 /** « 2027-02-01 » devient « 01/02/2027 », comme dans les pages rendues par le serveur. */

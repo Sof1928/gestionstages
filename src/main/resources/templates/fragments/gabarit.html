@@ -8,38 +8,44 @@
 	<title th:text="|${titre} – Gestion des stages|">Gestion des stages</title>
 	<link rel="icon" type="image/svg+xml" th:href="@{/css/icone.svg}">
 	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<script type="module" th:src="@{/js/navigation.js}"></script>
 	<script type="module" th:src="@{/js/confirmation.js}"></script>
 </head>
 <body>
 <a class="evitement" href="#contenu-principal">Aller au contenu</a>
-<header class="entete">
-	<div class="cadre entete-contenu">
-		<a class="marque" th:href="@{/}">Gestion des stages</a>
-		<nav class="menu" aria-label="Menu principal" sec:authorize="isAuthenticated()">
-			<ul>
-				<th:block sec:authorize="hasRole('ADMIN')">
-					<li><a th:href="@{/admin}" th:aria-current="${rubrique == 'accueil'} ? 'page'">Accueil</a></li>
-					<li><a th:href="@{/admin/etudiants}" th:aria-current="${rubrique == 'etudiants'} ? 'page'">Étudiants</a></li>
-					<li><a th:href="@{/admin/enseignants}" th:aria-current="${rubrique == 'enseignants'} ? 'page'">Enseignants</a></li>
-					<li><a th:href="@{/admin/entreprises}" th:aria-current="${rubrique == 'entreprises'} ? 'page'">Entreprises</a></li>
-					<li><a th:href="@{/admin/stages}" th:aria-current="${rubrique == 'stages'} ? 'page'">Stages</a></li>
-					<li><a th:href="@{/admin/statistiques}" th:aria-current="${rubrique == 'statistiques'} ? 'page'">Statistiques</a></li>
-				</th:block>
-				<li sec:authorize="hasRole('ENSEIGNANT')">
-					<a th:href="@{/enseignant/etudiants}" th:aria-current="${rubrique == 'etudiants'} ? 'page'">Mes étudiants</a>
-				</li>
-				<li sec:authorize="hasRole('ETUDIANT')">
-					<a th:href="@{/etudiant}" th:aria-current="${rubrique == 'stage'} ? 'page'">Mon stage</a>
-				</li>
-			</ul>
-		</nav>
-		<form class="compte" th:action="@{/deconnexion}" method="post" sec:authorize="isAuthenticated()">
-			<span sec:authentication="principal.nomComplet">Utilisateur</span>
-			<button type="submit" class="bouton discret">Se déconnecter</button>
+<header class="entete entete-application" sec:authorize="isAuthenticated()">
+	<div class="entete-barre">
+		<a class="marque" th:href="@{/}"><img th:src="@{/css/icone.svg}" alt="" width="40" height="40">Gestion des stages</a>
+		<form class="compte" th:action="@{/deconnexion}" method="post">
+			<span class="compte-nom" sec:authentication="principal.nomComplet">Utilisateur</span>
+			<button type="submit" class="bouton-sortie"><svg th:replace="~{fragments/icones :: icone('sortie')}"></svg>Se déconnecter</button>
 		</form>
 	</div>
+	<nav class="menu" aria-label="Menu principal">
+		<ul>
+			<th:block sec:authorize="hasRole('ADMIN')">
+				<li><a th:href="@{/admin}" th:aria-current="${rubrique == 'accueil'} ? 'page'"><svg th:replace="~{fragments/icones :: icone('accueil')}"></svg>Accueil</a></li>
+				<li><a th:href="@{/admin/etudiants}" th:aria-current="${rubrique == 'etudiants'} ? 'page'"><svg th:replace="~{fragments/icones :: icone('etudiants')}"></svg>Étudiants</a></li>
+				<li><a th:href="@{/admin/enseignants}" th:aria-current="${rubrique == 'enseignants'} ? 'page'"><svg th:replace="~{fragments/icones :: icone('enseignants')}"></svg>Enseignants</a></li>
+				<li><a th:href="@{/admin/entreprises}" th:aria-current="${rubrique == 'entreprises'} ? 'page'"><svg th:replace="~{fragments/icones :: icone('entreprises')}"></svg>Entreprises</a></li>
+				<li><a th:href="@{/admin/stages}" th:aria-current="${rubrique == 'stages'} ? 'page'"><svg th:replace="~{fragments/icones :: icone('stages')}"></svg>Stages</a></li>
+				<li><a th:href="@{/admin/statistiques}" th:aria-current="${rubrique == 'statistiques'} ? 'page'"><svg th:replace="~{fragments/icones :: icone('statistiques')}"></svg>Statistiques</a></li>
+			</th:block>
+			<li sec:authorize="hasRole('ENSEIGNANT')">
+				<a th:href="@{/enseignant/etudiants}" th:aria-current="${rubrique == 'etudiants'} ? 'page'"><svg th:replace="~{fragments/icones :: icone('etudiants')}"></svg>Mes étudiants</a>
+			</li>
+			<li sec:authorize="hasRole('ETUDIANT')">
+				<a th:href="@{/etudiant}" th:aria-current="${rubrique == 'stage'} ? 'page'"><svg th:replace="~{fragments/icones :: icone('stages')}"></svg>Mon stage</a>
+			</li>
+		</ul>
+	</nav>
 </header>
-<div class="cadre">
+<header class="entete entete-publique" th:unless="${#authorization.expression('isAuthenticated()')}">
+	<div class="entete-barre">
+		<a class="marque" th:href="@{/}"><img th:src="@{/css/icone.svg}" alt="" width="40" height="40">Gestion des stages</a>
+	</div>
+</header>
+<div class="contenu">
 	<p class="message succes" role="status" th:if="${succes}" th:text="${succes}">Action réussie</p>
 	<p class="message erreur" role="alert" th:if="${erreur}" th:text="${erreur}">Action refusée</p>
 	<main id="contenu-principal" tabindex="-1" th:replace="${contenu}"></main>

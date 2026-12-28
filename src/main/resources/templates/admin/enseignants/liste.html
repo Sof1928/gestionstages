@@ -3,13 +3,13 @@
 	th:replace="~{fragments/gabarit :: page('Enseignants', 'enseignants', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1">
-	<div class="barre-titre">
+	<div class="titre-page">
 		<h1>Enseignants</h1>
-		<a class="bouton" th:href="@{/admin/enseignants/nouveau}">Ajouter un enseignant</a>
+		<a class="bouton" th:href="@{/admin/enseignants/nouveau}"><svg th:replace="~{fragments/icones :: icone('ajouter')}"></svg>Ajouter un enseignant</a>
 	</div>
 
-	<p class="carte" th:if="${enseignants.isEmpty()}">Aucun enseignant pour le moment.</p>
-	<div class="tableau" tabindex="0" role="region" aria-label="Liste des enseignants" th:unless="${enseignants.isEmpty()}">
+	<p class="carte vide" th:if="${enseignants.isEmpty()}">Aucun enseignant pour le moment.</p>
+	<div class="tableau fiches" tabindex="0" role="region" aria-label="Liste des enseignants" th:unless="${enseignants.isEmpty()}">
 		<table>
 			<thead>
 				<tr>
@@ -22,12 +22,15 @@
 			<tbody>
 				<tr th:each="enseignant : ${enseignants}" th:with="nomComplet=|${enseignant.prenom()} ${enseignant.nom()}|">
 					<th scope="row">
-						<th:block th:text="${nomComplet}">Prénom Nom</th:block>
-						<br><span class="secondaire" th:text="${enseignant.email()}">email</span>
+						<div class="identite">
+							<span th:replace="~{fragments/comptes :: pastille(${enseignant.prenom()}, ${enseignant.nom()})}"></span>
+							<div><th:block th:text="${nomComplet}">Prénom Nom</th:block>
+								<br><span class="secondaire" th:text="${enseignant.email()}">email</span></div>
+						</div>
 					</th>
-					<td th:text="${enseignant.specialite()}">Spécialité</td>
-					<td><span th:replace="~{fragments/comptes :: etat(${enseignant.actif()})}">Actif</span></td>
-					<td>
+					<td data-libelle="Spécialité" th:text="${enseignant.specialite()}">Spécialité</td>
+					<td data-libelle="Compte"><span th:replace="~{fragments/comptes :: etat(${enseignant.actif()})}">Actif</span></td>
+					<td class="cellule-actions">
 						<div class="actions">
 							<a class="bouton discret" th:href="@{/admin/enseignants/{id}/modifier(id=${enseignant.id()})}"
 								th:aria-label="|Modifier ${nomComplet}|">Modifier</a>

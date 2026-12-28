@@ -3,16 +3,34 @@
 	th:replace="~{fragments/gabarit :: page(${id == null ? 'Ajouter un enseignant' : 'Modifier un enseignant'}, 'enseignants', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1">
-	<h1 th:text="${id == null} ? 'Ajouter un enseignant' : 'Modifier un enseignant'">Enseignant</h1>
+	<a class="retour" th:href="@{/admin/enseignants}"><svg th:replace="~{fragments/icones :: icone('retour')}"></svg>Retour aux enseignants</a>
+	<div class="titre-page">
+		<h1 th:text="${id == null} ? 'Ajouter un enseignant' : 'Modifier un enseignant'">Enseignant</h1>
+	</div>
 
 	<form class="carte formulaire" method="post" th:object="${formulaire}"
 		th:action="${id == null} ? @{/admin/enseignants} : @{/admin/enseignants/{id}(id=${id})}">
 		<p th:replace="~{fragments/champs :: erreurGenerale}"></p>
-		<div th:replace="~{fragments/champs :: texte('nom', 'Nom', 'text', true, 80)}"></div>
-		<div th:replace="~{fragments/champs :: texte('prenom', 'Prénom', 'text', true, 80)}"></div>
-		<div th:replace="~{fragments/champs :: texte('email', 'Email', 'email', true, 150)}"></div>
-		<div th:replace="~{fragments/champs :: motDePasse(${id == null})}"></div>
-		<div th:replace="~{fragments/champs :: texte('specialite', 'Spécialité', 'text', true, 100)}"></div>
+		<fieldset class="groupe">
+			<legend>Identité</legend>
+			<div class="champs">
+				<div th:replace="~{fragments/champs :: texte('nom', 'Nom', 'text', true, 80)}"></div>
+				<div th:replace="~{fragments/champs :: texte('prenom', 'Prénom', 'text', true, 80)}"></div>
+			</div>
+		</fieldset>
+		<fieldset class="groupe">
+			<legend>Compte de connexion</legend>
+			<div class="champs">
+				<div th:replace="~{fragments/champs :: texte('email', 'Email', 'email', true, 150)}"></div>
+				<div th:replace="~{fragments/champs :: motDePasse(${id == null})}"></div>
+			</div>
+		</fieldset>
+		<fieldset class="groupe">
+			<legend>Enseignement</legend>
+			<div class="champs">
+				<div th:replace="~{fragments/champs :: texte('specialite', 'Spécialité', 'text', true, 100)}"></div>
+			</div>
+		</fieldset>
 		<div class="actions">
 			<button type="submit" class="bouton">Enregistrer</button>
 			<a class="bouton discret" th:href="@{/admin/enseignants}">Annuler</a>

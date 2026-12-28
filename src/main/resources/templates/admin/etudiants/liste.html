@@ -3,13 +3,13 @@
 	th:replace="~{fragments/gabarit :: page('Étudiants', 'etudiants', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1">
-	<div class="barre-titre">
+	<div class="titre-page">
 		<h1>Étudiants</h1>
-		<a class="bouton" th:href="@{/admin/etudiants/nouveau}">Ajouter un étudiant</a>
+		<a class="bouton" th:href="@{/admin/etudiants/nouveau}"><svg th:replace="~{fragments/icones :: icone('ajouter')}"></svg>Ajouter un étudiant</a>
 	</div>
 
-	<p class="carte" th:if="${etudiants.isEmpty()}">Aucun étudiant pour le moment.</p>
-	<div class="tableau" tabindex="0" role="region" aria-label="Liste des étudiants" th:unless="${etudiants.isEmpty()}">
+	<p class="carte vide" th:if="${etudiants.isEmpty()}">Aucun étudiant pour le moment.</p>
+	<div class="tableau fiches" tabindex="0" role="region" aria-label="Liste des étudiants" th:unless="${etudiants.isEmpty()}">
 		<table>
 			<thead>
 				<tr>
@@ -24,19 +24,23 @@
 			<tbody>
 				<tr th:each="etudiant : ${etudiants}" th:with="nomComplet=|${etudiant.prenom()} ${etudiant.nom()}|">
 					<th scope="row">
-						<th:block th:text="${nomComplet}">Prénom Nom</th:block>
-						<br><span class="secondaire" th:text="${etudiant.email()}">email</span>
+						<div class="identite">
+							<span th:replace="~{fragments/comptes :: pastille(${etudiant.prenom()}, ${etudiant.nom()})}"></span>
+							<div><th:block th:text="${nomComplet}">Prénom Nom</th:block>
+								<br><span class="secondaire" th:text="${etudiant.email()}">email</span></div>
+						</div>
 					</th>
-					<td th:text="${etudiant.matricule()}">MAT-1</td>
-					<td th:text="|${etudiant.filiere()}, ${etudiant.niveau()}|">Filière, niveau</td>
-					<td>
-						<th:block th:text="${etudiant.nomEncadrant()} ?: 'Non affecté'">Encadrant</th:block>
+					<td class="sans-coupure" data-libelle="Matricule" th:text="${etudiant.matricule()}">MAT-1</td>
+					<td data-libelle="Formation" th:text="|${etudiant.filiere()}, ${etudiant.niveau()}|">Filière, niveau</td>
+					<td data-libelle="Encadrant">
+						<th:block th:if="${etudiant.nomEncadrant() != null}" th:text="${etudiant.nomEncadrant()}">Encadrant</th:block>
+						<span class="etat manquant" th:if="${etudiant.nomEncadrant() == null}">Non affecté</span>
 						<br><a th:href="@{/admin/etudiants/{id}/encadrant(id=${etudiant.id()})}"
 							th:text="${etudiant.encadrantId() == null} ? 'Affecter' : 'Changer'"
 							th:aria-label="|${etudiant.encadrantId() == null ? 'Affecter un encadrant à' : 'Changer l''encadrant de'} ${nomComplet}|">Affecter</a>
 					</td>
-					<td><span th:replace="~{fragments/comptes :: etat(${etudiant.actif()})}">Actif</span></td>
-					<td>
+					<td data-libelle="Compte"><span th:replace="~{fragments/comptes :: etat(${etudiant.actif()})}">Actif</span></td>
+					<td class="cellule-actions">
 						<div class="actions">
 							<a class="bouton discret" th:href="@{/admin/etudiants/{id}/modifier(id=${etudiant.id()})}"
 								th:aria-label="|Modifier ${nomComplet}|">Modifier</a>

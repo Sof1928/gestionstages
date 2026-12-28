@@ -3,7 +3,10 @@
 	th:replace="~{fragments/gabarit :: page(${id == null ? 'Créer un stage' : 'Modifier un stage'}, 'stages', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1">
-	<h1 th:text="${id == null} ? 'Créer un stage' : 'Modifier un stage'">Stage</h1>
+	<a class="retour" th:href="${id == null} ? @{/admin/stages} : @{/admin/stages/{id}(id=${id})}"><svg th:replace="~{fragments/icones :: icone('retour')}"></svg><th:block th:text="${id == null} ? 'Retour aux stages' : 'Retour au dossier'">Retour</th:block></a>
+	<div class="titre-page">
+		<h1 th:text="${id == null} ? 'Créer un stage' : 'Modifier un stage'">Stage</h1>
+	</div>
 
 	<p class="message info" th:if="${id == null and etudiants.isEmpty()}">
 		Aucun étudiant sans stage pour le moment. <a th:href="@{/admin/etudiants/nouveau}">Ajouter un étudiant</a>
@@ -15,39 +18,57 @@
 	<form class="carte formulaire" method="post" th:object="${formulaire}"
 		th:action="${id == null} ? @{/admin/stages} : @{/admin/stages/{id}(id=${id})}">
 		<p th:replace="~{fragments/champs :: erreurGenerale}"></p>
-		<div th:replace="~{fragments/champs :: texte('sujet', 'Sujet', 'text', true, 200)}"></div>
-		<div th:replace="~{fragments/champs :: zone('description', 'Description', false, 2000)}"></div>
+		<fieldset class="groupe">
+			<legend>Sujet du stage</legend>
+			<div>
+				<div th:replace="~{fragments/champs :: texte('sujet', 'Sujet', 'text', true, 200)}"></div>
+				<div th:replace="~{fragments/champs :: zone('description', 'Description', false, 2000)}"></div>
+			</div>
+		</fieldset>
+		<fieldset class="groupe">
+			<legend>Étudiant et entreprise</legend>
+			<div class="champs">
+				<div class="champ" th:if="${id == null}">
+					<label for="etudiantId">Étudiant<span class="obligatoire"> (obligatoire)</span></label>
+					<select th:field="*{etudiantId}" required th:aria-invalid="${#fields.hasErrors('etudiantId')} ? 'true'"
+						th:aria-describedby="${#fields.hasErrors('etudiantId')} ? 'etudiantId-erreur'">
+						<option value="">Choisir un étudiant sans stage</option>
+						<option th:each="etudiant : ${etudiants}" th:value="${etudiant.id()}"
+							th:text="|${etudiant.prenom()} ${etudiant.nom()} (${etudiant.matricule()})|">Étudiant</option>
+					</select>
+					<p th:replace="~{fragments/champs :: erreur('etudiantId')}"></p>
+				</div>
+				<dl class="definitions champ" th:unless="${id == null}">
+					<div><dt>Étudiant</dt><dd th:text="|${stage.etudiant().prenom()} ${stage.etudiant().nom()} (${stage.etudiant().matricule()})|">Étudiant</dd></div>
+				</dl>
 
-		<div class="champ" th:if="${id == null}">
-			<label for="etudiantId">Étudiant<span class="obligatoire"> (obligatoire)</span></label>
-			<select th:field="*{etudiantId}" required th:aria-invalid="${#fields.hasErrors('etudiantId')} ? 'true'"
-				th:aria-describedby="${#fields.hasErrors('etudiantId')} ? 'etudiantId-erreur'">
-				<option value="">Choisir un étudiant sans stage</option>
-				<option th:each="etudiant : ${etudiants}" th:value="${etudiant.id()}"
-					th:text="|${etudiant.prenom()} ${etudiant.nom()} (${etudiant.matricule()})|">Étudiant</option>
-			</select>
-			<p th:replace="~{fragments/champs :: erreur('etudiantId')}"></p>
-		</div>
-		<dl class="definitions champ" th:unless="${id == null}">
-			<div><dt>Étudiant</dt><dd th:text="|${stage.etudiant().prenom()} ${stage.etudiant().nom()} (${stage.etudiant().matricule()})|">Étudiant</dd></div>
-		</dl>
-
-		<div class="champ">
-			<label for="entrepriseId">Entreprise<span class="obligatoire"> (obligatoire)</span></label>
-			<select th:field="*{entrepriseId}" required th:aria-invalid="${#fields.hasErrors('entrepriseId')} ? 'true'"
-				th:aria-describedby="${#fields.hasErrors('entrepriseId')} ? 'entrepriseId-erreur'">
-				<option value="">Choisir une entreprise</option>
-				<option th:each="entreprise : ${entreprises}" th:value="${entreprise.id()}"
-					th:text="|${entreprise.nom()}, ${entreprise.ville()}|">Entreprise</option>
-			</select>
-			<p th:replace="~{fragments/champs :: erreur('entrepriseId')}"></p>
-		</div>
-
-		<div th:replace="~{fragments/champs :: texte('dateDebut', 'Date de début', 'date', true, null)}"></div>
-		<div th:replace="~{fragments/champs :: texte('dateFin', 'Date de fin', 'date', true, null)}"></div>
-		<p th:replace="~{fragments/champs :: erreur('periodeValide')}"></p>
-		<div th:replace="~{fragments/champs :: texte('nomTuteur', 'Tuteur en entreprise', 'text', false, 160)}"></div>
-		<div th:replace="~{fragments/champs :: texte('emailTuteur', 'Email du tuteur', 'email', false, 150)}"></div>
+				<div class="champ">
+					<label for="entrepriseId">Entreprise<span class="obligatoire"> (obligatoire)</span></label>
+					<select th:field="*{entrepriseId}" required th:aria-invalid="${#fields.hasErrors('entrepriseId')} ? 'true'"
+						th:aria-describedby="${#fields.hasErrors('entrepriseId')} ? 'entrepriseId-erreur'">
+						<option value="">Choisir une entreprise</option>
+						<option th:each="entreprise : ${entreprises}" th:value="${entreprise.id()}"
+							th:text="|${entreprise.nom()}, ${entreprise.ville()}|">Entreprise</option>
+					</select>
+					<p th:replace="~{fragments/champs :: erreur('entrepriseId')}"></p>
+				</div>
+			</div>
+		</fieldset>
+		<fieldset class="groupe">
+			<legend>Période</legend>
+			<div class="champs">
+				<div th:replace="~{fragments/champs :: texte('dateDebut', 'Date de début', 'date', true, null)}"></div>
+				<div th:replace="~{fragments/champs :: texte('dateFin', 'Date de fin', 'date', true, null)}"></div>
+				<p th:replace="~{fragments/champs :: erreur('periodeValide')}"></p>
+			</div>
+		</fieldset>
+		<fieldset class="groupe">
+			<legend>Encadrement en entreprise</legend>
+			<div class="champs">
+				<div th:replace="~{fragments/champs :: texte('nomTuteur', 'Tuteur en entreprise', 'text', false, 160)}"></div>
+				<div th:replace="~{fragments/champs :: texte('emailTuteur', 'Email du tuteur', 'email', false, 150)}"></div>
+			</div>
+		</fieldset>
 		<div class="actions">
 			<button type="submit" class="bouton">Enregistrer</button>
 			<a class="bouton discret" th:href="${id == null} ? @{/admin/stages} : @{/admin/stages/{id}(id=${id})}">Annuler</a>
