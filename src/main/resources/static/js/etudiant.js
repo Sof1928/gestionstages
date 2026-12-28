@@ -1,4 +1,5 @@
 import { appeler, ErreurApi } from './api.js';
+import { confirmer } from './confirmation.js';
 import {
 	afficherApresChargement, creer, date, dateHeure, etat, lienOuTexte, progression, remplirListe, trouver,
 } from './dom.js';
@@ -27,6 +28,7 @@ async function charger() {
 	trouver('stage').hidden = false;
 	trouver('suivi-fige').hidden = enCours;
 	afficherInformations(stage);
+	afficherProchaineAction(stage.etapes, reunions, enCours);
 	afficherEtapes(stage.etapes, enCours);
 	afficherAvancements(avancements);
 	afficherObservations(observations);
@@ -45,7 +47,7 @@ function afficherInformations(stage) {
 	const contact = (nom, email) => (nom || email ? [nom, nom && email ? creer('br') : null, email] : ['Non renseigné']);
 	const lignes = [
 		['Statut', etat(stage.statut, stage.libelleStatut)],
-		['Étapes validées', ...progression(stage.progression)],
+		['Étapes validées', progression(stage.progression)],
 		['Période', `Du ${date(stage.dateDebut)} au ${date(stage.dateFin)}`],
 		['Entreprise', `${entreprise.nom}, ${entreprise.ville}`],
 		['Tuteur en entreprise', ...contact(stage.nomTuteur, stage.emailTuteur)],
@@ -60,12 +62,46 @@ function afficherInformations(stage) {
 	}
 }
 
+/** CSR : le navigateur déduit ce que l'étudiant doit faire à partir des données déjà reçues de l'API. */
+function afficherProchaineAction(etapes, reunions, enCours) {
+	const restantes = etapes.filter((etape) => etape.statut !== 'VALIDEE');
+	const suivante = restantes.find((etape) => etape.avancement < 100);
+	const declarees = restantes.filter((etape) => etape.avancement === 100).length;
+	const reunion = reunions
+		.filter((candidate) => candidate.statut === 'PLANIFIEE' && new Date(candidate.dateHeure) > new Date())
+		.sort((a, b) => a.dateHeure.localeCompare(b.dateHeure))[0];
+
+	const messages = [];
+	if (suivante) {
+		messages.push(suivante.avancement === 0
+			? `Commencer l'étape « ${suivante.libelle} ».`
+			: `Terminer l'étape « ${suivante.libelle} » : ${suivante.avancement} % déclarés.`);
+	}
+	if (declarees > 0) {
+		messages.push(declarees === 1
+			? '1 étape attend la validation de votre encadrant.'
+			: `${declarees} étapes attendent la validation de votre encadrant.`);
+	}
+	if (restantes.length === 0) {
+		messages.push('Toutes vos étapes sont validées.');
+	}
+	if (reunion) {
+		messages.push(`Prochaine réunion : le ${dateHeure(reunion.dateHeure)}, ${reunion.ordreDuJour}`);
+	}
+	const bloc = trouver('prochaine-action');
+	bloc.hidden = !enCours;
+	bloc.querySelector('ul').replaceChildren(
+		...messages.map((message) => creer('li', { class: 'a-traiter' }, creer('p', {}, message))));
+}
+
 function afficherEtapes(etapes, enCours) {
-	trouver('etapes').replaceChildren(...etapes.map((etape) => creer('tr', {},
-		creer('th', { scope: 'row' }, `${etape.ordre}. ${etape.libelle}`),
-		creer('td', {}, etat(etape.statut, etape.libelleStatut)),
-		creer('td', {}, ...progression(etape.avancement)),
-		creer('td', {}, etape.dateValidation ? `Le ${date(etape.dateValidation)}` : 'En attente'))));
+	trouver('etapes').replaceChildren(...etapes.map((etape) => creer('li', { class: etape.statut, style: `--niveau: ${etape.avancement}%` },
+		creer('h3', {}, `${etape.ordre}. ${etape.libelle}`),
+		creer('div', { class: 'detail' },
+			etat(etape.statut, etape.libelleStatut),
+			progression(etape.avancement),
+			etape.dateValidation
+				? creer('p', { class: 'secondaire' }, `Validée le ${date(etape.dateValidation)}`) : null))));
 
 	const ouvertes = etapes.filter((etape) => etape.statut !== 'VALIDEE');
 	formulaireAvancement.hidden = !enCours || ouvertes.length === 0;
@@ -168,8 +204,8 @@ formulaireLivrable.addEventListener('submit', (evenement) => {
 	}, modifie ? 'Livrable modifié.' : 'Livrable déposé.');
 });
 
-function supprimerLivrable(livrable) {
-	if (!window.confirm(`Supprimer définitivement « ${livrable.titre} » ?`)) {
+async function supprimerLivrable(livrable) {
+	if (!await confirmer(`Supprimer définitivement « ${livrable.titre} » ?`)) {
 		return;
 	}
 	executer(formulaireLivrable, async () => {

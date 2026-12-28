@@ -2,7 +2,7 @@ import { appeler } from './api.js';
 import { afficherApresChargement, creer, trouver } from './dom.js';
 
 function indicateur(libelle, valeur) {
-	return creer('div', { class: 'carte indicateur' }, creer('dt', {}, libelle), creer('dd', {}, String(valeur)));
+	return creer('div', {}, creer('dt', {}, libelle), creer('dd', {}, String(valeur)));
 }
 
 /** Barres horizontales à la même échelle, de 0 au nombre total de stages. Le tableau reste lisible sans les barres. */
