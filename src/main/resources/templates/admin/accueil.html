@@ -3,39 +3,61 @@
 	th:replace="~{fragments/gabarit :: page('Administration', 'accueil', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1">
-	<h1>Administration des stages</h1>
+	<div class="titre-page">
+		<h1>Administration des stages</h1>
+		<a class="bouton" th:href="@{/admin/stages/nouveau}"><svg th:replace="~{fragments/icones :: icone('ajouter')}"></svg>Créer un stage</a>
+	</div>
 
-	<p class="message info" th:if="${statistiques.etudiantsSansEncadrant() > 0}">
-		Étudiants à affecter à un encadrant : <strong th:text="${statistiques.etudiantsSansEncadrant()}">0</strong>.
-		<a th:href="@{/admin/etudiants}">Voir les étudiants</a>
-	</p>
-	<p class="message info" th:if="${statistiques.etudiantsSansStage() > 0}">
-		Étudiants encore sans stage : <strong th:text="${statistiques.etudiantsSansStage()}">0</strong>.
-		<a th:href="@{/admin/stages/nouveau}">Créer un stage</a>
-	</p>
+	<dl class="chiffres">
+		<div class="ton-stages"><svg th:replace="~{fragments/icones :: icone('stages')}"></svg><dt>Stages</dt><dd th:text="${statistiques.nombreStages()}">0</dd></div>
+		<div class="ton-etudiants"><svg th:replace="~{fragments/icones :: icone('etudiants')}"></svg><dt>Étudiants</dt><dd th:text="${statistiques.nombreEtudiants()}">0</dd></div>
+		<div class="ton-entreprises"><svg th:replace="~{fragments/icones :: icone('stages')}"></svg><dt>Étudiants sans stage</dt><dd th:text="${statistiques.etudiantsSansStage()}">0</dd></div>
+		<div class="ton-enseignants"><svg th:replace="~{fragments/icones :: icone('enseignants')}"></svg><dt>Étudiants sans encadrant</dt><dd th:text="${statistiques.etudiantsSansEncadrant()}">0</dd></div>
+	</dl>
 
-	<div class="grille">
-		<section class="carte">
-			<h2><a th:href="@{/admin/etudiants}">Étudiants</a></h2>
-			<p>Gérer les comptes et affecter un encadrant à chaque étudiant.</p>
+	<div class="colonnes">
+		<section class="carte" th:with="enAttente=${statistiques.etudiantsSansEncadrant() > 0 or statistiques.etudiantsSansStage() > 0}">
+			<h2>À traiter</h2>
+			<p class="secondaire" th:unless="${enAttente}">Aucune affectation en attente.</p>
+			<ul class="liens" th:if="${enAttente}">
+				<li class="a-traiter" th:if="${statistiques.etudiantsSansEncadrant() > 0}">
+					<p>Étudiants à affecter à un encadrant : <strong th:text="${statistiques.etudiantsSansEncadrant()}">0</strong></p>
+					<a class="bouton discret" th:href="@{/admin/etudiants}">Voir les étudiants</a>
+				</li>
+				<li class="a-traiter" th:if="${statistiques.etudiantsSansStage() > 0}">
+					<p>Étudiants encore sans stage : <strong th:text="${statistiques.etudiantsSansStage()}">0</strong></p>
+					<a class="bouton discret" th:href="@{/admin/stages/nouveau}">Créer un stage</a>
+				</li>
+			</ul>
 		</section>
-		<section class="carte">
-			<h2><a th:href="@{/admin/enseignants}">Enseignants</a></h2>
-			<p>Gérer les comptes des enseignants encadrants.</p>
-		</section>
-		<section class="carte">
-			<h2><a th:href="@{/admin/entreprises}">Entreprises</a></h2>
-			<p>Gérer les entreprises d'accueil et leurs coordonnées.</p>
-		</section>
-		<section class="carte">
-			<h2><a th:href="@{/admin/stages}">Stages</a></h2>
-			<p>Créer, consulter et faire avancer les stages.</p>
-		</section>
-		<section class="carte">
-			<h2><a th:href="@{/admin/statistiques}">Statistiques</a></h2>
-			<p>Suivre la répartition et la progression des stages.</p>
+		<section class="carte vedette avancement" th:style="|--niveau: ${statistiques.progressionMoyenne()}%|">
+			<div>
+				<h2>Étapes validées, en moyenne</h2>
+				<p><a th:href="@{/admin/statistiques}">Voir les statistiques</a></p>
+			</div>
+			<p class="anneau"><span th:text="|${statistiques.progressionMoyenne()} %|">0 %</span></p>
 		</section>
 	</div>
+
+	<h2>Accès rapides</h2>
+	<ul class="rubriques">
+		<li class="ton-stages"><svg th:replace="~{fragments/icones :: icone('stages')}"></svg>
+			<h3><a th:href="@{/admin/stages}">Stages</a></h3>
+			<p class="secondaire">Créer, consulter et faire avancer les stages.</p>
+		</li>
+		<li class="ton-etudiants"><svg th:replace="~{fragments/icones :: icone('etudiants')}"></svg>
+			<h3><a th:href="@{/admin/etudiants}">Étudiants</a></h3>
+			<p class="secondaire">Gérer les comptes et affecter un encadrant.</p>
+		</li>
+		<li class="ton-enseignants"><svg th:replace="~{fragments/icones :: icone('enseignants')}"></svg>
+			<h3><a th:href="@{/admin/enseignants}">Enseignants</a></h3>
+			<p class="secondaire">Gérer les comptes des encadrants.</p>
+		</li>
+		<li class="ton-entreprises"><svg th:replace="~{fragments/icones :: icone('entreprises')}"></svg>
+			<h3><a th:href="@{/admin/entreprises}">Entreprises</a></h3>
+			<p class="secondaire">Gérer les entreprises d'accueil.</p>
+		</li>
+	</ul>
 </main>
 </body>
 </html>

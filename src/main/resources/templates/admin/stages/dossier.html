@@ -3,8 +3,12 @@
 	th:replace="~{fragments/gabarit :: page('Dossier de stage', 'stages', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1" th:with="stage=${dossier.stage()},statut=${stage.statut().name()}">
-	<div class="barre-titre">
-		<h1 th:text="${stage.sujet()}">Sujet du stage</h1>
+	<a class="retour" th:href="@{/admin/stages}"><svg th:replace="~{fragments/icones :: icone('retour')}"></svg>Retour aux stages</a>
+	<div class="titre-page">
+		<div>
+			<h1 th:text="${stage.sujet()}">Sujet du stage</h1>
+			<p class="secondaire" th:text="|${stage.etudiant().prenom()} ${stage.etudiant().nom()}, ${stage.entreprise().nom()}|">Étudiant, entreprise</p>
+		</div>
 		<div class="actions">
 			<form th:if="${statut == 'PLANIFIE'}" method="post" th:action="@{/admin/stages/{id}/statut(id=${stage.id()})}">
 				<input type="hidden" name="statut" value="EN_COURS">
@@ -25,21 +29,24 @@
 		</div>
 	</div>
 
-	<section th:replace="~{fragments/dossier :: informations(${stage})}"></section>
 	<section th:replace="~{fragments/dossier :: etapes(${stage}, false)}"></section>
+	<section th:replace="~{fragments/dossier :: informations(${stage})}"></section>
 	<div class="colonnes">
-		<section class="carte">
-			<h2>Réunions de suivi</h2>
-			<th:block th:replace="~{fragments/dossier :: listeReunions(${dossier.reunions()}, false)}"></th:block>
-		</section>
-		<section class="carte">
-			<h2>Observations et recommandations</h2>
-			<th:block th:replace="~{fragments/dossier :: listeObservations(${dossier.observations()})}"></th:block>
-		</section>
-		<section th:replace="~{fragments/dossier :: declarations(${dossier.declarations()})}"></section>
-		<section th:replace="~{fragments/dossier :: livrables(${dossier.livrables()})}"></section>
+		<div>
+			<section class="carte">
+				<h2>Réunions de suivi</h2>
+				<th:block th:replace="~{fragments/dossier :: listeReunions(${dossier.reunions()}, false)}"></th:block>
+			</section>
+			<section class="carte">
+				<h2>Observations et recommandations</h2>
+				<th:block th:replace="~{fragments/dossier :: listeObservations(${dossier.observations()})}"></th:block>
+			</section>
+		</div>
+		<div>
+			<section th:replace="~{fragments/dossier :: declarations(${dossier.declarations()})}"></section>
+			<section th:replace="~{fragments/dossier :: livrables(${dossier.livrables()})}"></section>
+		</div>
 	</div>
-	<p><a th:href="@{/admin/stages}">Retour à la liste des stages</a></p>
 </main>
 </body>
 </html>

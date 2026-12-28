@@ -3,13 +3,13 @@
 	th:replace="~{fragments/gabarit :: page('Entreprises', 'entreprises', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1">
-	<div class="barre-titre">
+	<div class="titre-page">
 		<h1>Entreprises d'accueil</h1>
-		<a class="bouton" th:href="@{/admin/entreprises/nouvelle}">Ajouter une entreprise</a>
+		<a class="bouton" th:href="@{/admin/entreprises/nouvelle}"><svg th:replace="~{fragments/icones :: icone('ajouter')}"></svg>Ajouter une entreprise</a>
 	</div>
 
-	<p class="carte" th:if="${entreprises.isEmpty()}">Aucune entreprise pour le moment.</p>
-	<div class="tableau" tabindex="0" role="region" aria-label="Liste des entreprises" th:unless="${entreprises.isEmpty()}">
+	<p class="carte vide" th:if="${entreprises.isEmpty()}">Aucune entreprise pour le moment.</p>
+	<div class="tableau fiches" tabindex="0" role="region" aria-label="Liste des entreprises" th:unless="${entreprises.isEmpty()}">
 		<table>
 			<thead>
 				<tr>
@@ -23,14 +23,14 @@
 			<tbody>
 				<tr th:each="entreprise : ${entreprises}">
 					<th scope="row" th:text="${entreprise.nom()}">Nom</th>
-					<td th:text="${entreprise.secteurActivite()}">Secteur</td>
-					<td th:text="${#strings.isEmpty(entreprise.adresse())} ? ${entreprise.ville()} : |${entreprise.adresse()}, ${entreprise.ville()}|">Ville</td>
-					<td>
+					<td data-libelle="Secteur" th:text="${entreprise.secteurActivite()}">Secteur</td>
+					<td data-libelle="Adresse" th:text="${#strings.isEmpty(entreprise.adresse())} ? ${entreprise.ville()} : |${entreprise.adresse()}, ${entreprise.ville()}|">Ville</td>
+					<td data-libelle="Contact">
 						<a th:unless="${#strings.isEmpty(entreprise.email())}" th:href="|mailto:${entreprise.email()}|"
 							th:text="${entreprise.email()}">email</a>
 						<div th:text="${entreprise.telephone()}">téléphone</div>
 					</td>
-					<td>
+					<td class="cellule-actions">
 						<div class="actions">
 							<a class="bouton discret" th:href="@{/admin/entreprises/{id}/modifier(id=${entreprise.id()})}"
 								th:aria-label="|Modifier ${entreprise.nom()}|">Modifier</a>

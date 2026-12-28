@@ -3,10 +3,17 @@
 	th:replace="~{fragments/gabarit :: page('Mes étudiants', 'etudiants', ~{::main})}">
 <body>
 <main id="contenu-principal" tabindex="-1">
-	<h1>Mes étudiants</h1>
+	<!-- SSR : le serveur compte les stages à valider avant d'envoyer la page. -->
+	<div class="titre-page" th:with="aValider=${encadrements.?[stage() != null and !stage().etapes().?[validable()].isEmpty()].size()}">
+		<div>
+			<h1>Mes étudiants</h1>
+			<p class="secondaire" th:if="${aValider > 0}"
+				th:text="${aValider == 1} ? '1 stage attend votre validation.' : |${aValider} stages attendent votre validation.|">Validations</p>
+		</div>
+	</div>
 
-	<p class="carte" th:if="${encadrements.isEmpty()}">Aucun étudiant ne vous est affecté pour le moment.</p>
-	<div class="tableau" tabindex="0" role="region" aria-label="Étudiants affectés" th:unless="${encadrements.isEmpty()}">
+	<p class="carte vide" th:if="${encadrements.isEmpty()}">Aucun étudiant ne vous est affecté pour le moment.</p>
+	<div class="tableau fiches" tabindex="0" role="region" aria-label="Étudiants affectés" th:unless="${encadrements.isEmpty()}">
 		<table>
 			<thead>
 				<tr>
@@ -21,16 +28,23 @@
 			<tbody>
 				<tr th:each="encadrement : ${encadrements}" th:with="etudiant=${encadrement.etudiant()},stage=${encadrement.stage()}">
 					<th scope="row">
-						<th:block th:text="|${etudiant.prenom()} ${etudiant.nom()}|">Étudiant</th:block>
-						<br><a th:href="|mailto:${etudiant.email()}|" th:text="${etudiant.email()}">email</a>
+						<div class="identite">
+							<span th:replace="~{fragments/comptes :: pastille(${etudiant.prenom()}, ${etudiant.nom()})}"></span>
+							<div><th:block th:text="|${etudiant.prenom()} ${etudiant.nom()}|">Étudiant</th:block>
+								<br><a th:href="|mailto:${etudiant.email()}|" th:text="${etudiant.email()}">email</a></div>
+						</div>
 					</th>
-					<td th:text="|${etudiant.filiere()}, ${etudiant.niveau()}|">Formation</td>
-					<td class="secondaire" colspan="4" th:if="${stage == null}">Pas encore de stage</td>
+					<td data-libelle="Formation" th:text="|${etudiant.filiere()}, ${etudiant.niveau()}|">Formation</td>
+					<td class="secondaire" data-libelle="Stage" colspan="4" th:if="${stage == null}">Pas encore de stage</td>
 					<th:block th:if="${stage != null}">
-						<td><a th:href="@{/enseignant/stages/{id}(id=${stage.id()})}" th:text="${stage.sujet()}">Sujet</a></td>
-						<td th:text="${stage.entreprise().nom()}">Entreprise</td>
-						<td><span class="etat" th:classappend="${stage.statut().name()}" th:text="${stage.libelleStatut()}">Statut</span></td>
-						<td class="nombre" th:text="|${stage.progression()} %|">0 %</td>
+						<td data-libelle="Stage"><a th:href="@{/enseignant/stages/{id}(id=${stage.id()})}" th:text="${stage.sujet()}">Sujet</a></td>
+						<td data-libelle="Entreprise" th:text="${stage.entreprise().nom()}">Entreprise</td>
+						<td data-libelle="Statut"><span class="etat" th:classappend="${stage.statut().name()}" th:text="${stage.libelleStatut()}">Statut</span></td>
+						<td data-libelle="Étapes validées" th:with="aValider=${stage.etapes().?[validable()].size()}">
+							<span th:replace="~{fragments/dossier :: progression(${stage.progression()})}"></span>
+							<span class="etat manquant" th:if="${aValider > 0}"
+								th:text="${aValider == 1} ? '1 étape à valider' : |${aValider} étapes à valider|">À valider</span>
+						</td>
 					</th:block>
 				</tr>
 			</tbody>
