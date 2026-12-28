@@ -26,8 +26,8 @@
 	</dl>
 </section>
 
-<th:block th:fragment="progression(valeur)"><progress max="100" th:value="${valeur}" aria-label="Progression"></progress>
-	<span class="nombre" th:text="|${valeur} %|">0 %</span></th:block>
+<span class="progression" th:fragment="progression(valeur)"><progress max="100" th:value="${valeur}" aria-label="Progression"></progress>
+	<span class="nombre" th:text="|${valeur} %|">0 %</span></span>
 
 <section class="carte" th:fragment="declarations(declarations)">
 	<h2>Avancement déclaré par l'étudiant</h2>
@@ -92,38 +92,26 @@
 	</ul>
 </th:block>
 
-<!-- modifiable : ajoute la colonne de validation, réservée à l'encadrant d'un stage en cours. -->
-<section th:fragment="etapes(stage, modifiable)">
+<!-- Parcours du stage. modifiable : ajoute la validation, réservée à l'encadrant d'un stage en cours. -->
+<section class="carte" th:fragment="etapes(stage, modifiable)">
 	<h2>Étapes du stage</h2>
-	<div class="tableau" tabindex="0" role="region" aria-label="Étapes du stage">
-		<table>
-			<thead>
-				<tr>
-					<th scope="col">Étape</th>
-					<th scope="col">Statut</th>
-					<th scope="col">Avancement déclaré</th>
-					<th scope="col">Validation</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr th:each="etape : ${stage.etapes()}">
-					<th scope="row" th:text="|${etape.ordre()}. ${etape.libelle()}|">Étape</th>
-					<td><span class="etat" th:classappend="${etape.statut().name()}" th:text="${etape.libelleStatut()}">Statut</span></td>
-					<td th:insert="~{fragments/dossier :: progression(${etape.avancement()})}"></td>
-					<td>
-						<th:block th:if="${etape.dateValidation() != null}"
-							th:text="|Le ${#temporals.format(etape.dateValidation(), 'dd/MM/yyyy')}|">Date</th:block>
-						<form th:if="${modifiable and etape.validable()}" method="post"
-							th:action="@{/enseignant/stages/{stageId}/etapes/{id}/valider(stageId=${stage.id()},id=${etape.id()})}"
-							th:data-confirmation="|Valider définitivement l'étape « ${etape.libelle()} » ?|">
-							<button type="submit" class="bouton" th:aria-label="|Valider l'étape ${etape.libelle()}|">Valider</button>
-						</form>
-						<span class="secondaire" th:if="${etape.dateValidation() == null and !(modifiable and etape.validable())}">En attente</span>
-					</td>
-				</tr>
-			</tbody>
-		</table>
-	</div>
+	<ol class="parcours">
+		<li th:each="etape : ${stage.etapes()}" th:classappend="${etape.statut().name()}"
+			th:style="|--niveau: ${etape.avancement()}%|">
+			<h3 th:text="|${etape.ordre()}. ${etape.libelle()}|">Étape</h3>
+			<div class="detail">
+				<span class="etat" th:classappend="${etape.statut().name()}" th:text="${etape.libelleStatut()}">Statut</span>
+				<span th:replace="~{fragments/dossier :: progression(${etape.avancement()})}"></span>
+				<p class="secondaire" th:if="${etape.dateValidation() != null}"
+					th:text="|Validée le ${#temporals.format(etape.dateValidation(), 'dd/MM/yyyy')}|">Date</p>
+				<form th:if="${modifiable and etape.validable()}" method="post"
+					th:action="@{/enseignant/stages/{stageId}/etapes/{id}/valider(stageId=${stage.id()},id=${etape.id()})}"
+					th:data-confirmation="|Valider définitivement l'étape « ${etape.libelle()} » ?|">
+					<button type="submit" class="bouton" th:aria-label="|Valider l'étape ${etape.libelle()}|">Valider</button>
+				</form>
+			</div>
+		</li>
+	</ol>
 </section>
 
 </body>

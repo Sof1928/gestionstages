@@ -6,6 +6,10 @@
 <span class="etat" th:fragment="etat(actif)" th:classappend="${actif} ? 'actif' : 'inactif'"
 	th:text="${actif} ? 'Actif' : 'Désactivé'">Actif</span>
 
+<!-- Initiales, purement décoratives : le nom complet est toujours écrit à côté. -->
+<span class="pastille" aria-hidden="true" th:fragment="pastille(prenom, nom)"
+	th:text="|${#strings.substring(prenom, 0, 1)}${#strings.substring(nom, 0, 1)}|">PN</span>
+
 <th:block th:fragment="boutons(racine, id, nomComplet, actif)">
 	<form th:action="@{{racine}/{id}/activation(racine=${racine},id=${id})}" method="post"
 		th:data-confirmation="${actif} ? |Désactiver le compte de ${nomComplet} ?|">
